@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Java Advanced Concepts - Final Examination</title>
+<style>
+/* General Reset and Typography */
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+}
+body {
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+font-size: 11pt;
+color: #333;
+line-height: 1.4;
+background-color: #fff;
+}
+
+    /* Print Specifics */
+    @page {
+        size: A4;
+        margin: 15mm 15mm 20mm 15mm;
+        @bottom-right {
+            content: "Page " counter(page) " of " counter(pages);
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            font-size: 9pt;
+        }
+    }
+
+    @media print {
+        body {
+            width: 100%;
+            margin: 0;
+        }
+        .page-break {
+            page-break-before: always;
+        }
+        .no-break {
+            page-break-inside: avoid;
+        }
+    }
+
+    /* Header Section */
+    .exam-header {
+        text-align: center;
+        border-bottom: 2px solid #2c3e50;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+    }
+    .exam-header h1 {
+        font-size: 18pt;
+        text-transform: uppercase;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+    .exam-header h2 {
+        font-size: 14pt;
+        font-weight: normal;
+        margin-bottom: 10px;
+    }
+    .meta-info {
+        display: flex;
+        justify-content: space-between;
+        font-weight: bold;
+        font-size: 10.5pt;
+    }
+
+    /* Student Info Section */
+    .student-info {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        border: 1px solid #ccc;
+        padding: 10px;
+        margin-bottom: 15px;
+        border-radius: 4px;
+    }
+    .info-field {
+        width: 48%;
+        margin-bottom: 8px;
+        display: flex;
+    }
+    .info-field label {
+        font-weight: bold;
+        margin-right: 5px;
+        white-space: nowrap;
+    }
+    .info-field .line {
+        flex-grow: 1;
+        border-bottom: 1px dotted #333;
+    }
+
+    /* Instructions */
+    .instructions {
+        background-color: #f9f9f9;
+        border-left: 4px solid #2980b9;
+        padding: 10px;
+        margin-bottom: 20px;
+        font-size: 10pt;
+    }
+    .instructions h3 {
+        font-size: 11pt;
+        margin-bottom: 5px;
+        color: #2980b9;
+    }
+    .instructions ul {
+        padding-left: 20px;
+    }
+
+    /* Questions Layout */
+    .questions-container {
+        column-count: 2;
+        column-gap: 30px;
+        column-rule: 1px solid #eee;
+    }
+    .question {
+        margin-bottom: 15px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+    .question-text {
+        font-weight: bold;
+        margin-bottom: 5px;
+        text-align: justify;
+    }
+    .options {
+        list-style-type: upper-alpha;
+        margin-left: 20px;
+    }
+    .options li {
+        margin-bottom: 3px;
+    }
+
+    /* Answers Section */
+    .answers-header {
+        text-align: center;
+        border-bottom: 2px solid #27ae60;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+    }
+    .answers-header h1 {
+        color: #27ae60;
+        font-size: 18pt;
+    }
+    .answers-container {
+        column-count: 2;
+        column-gap: 30px;
+    }
+    .answer-box {
+        margin-bottom: 12px;
+        break-inside: avoid;
+        page-break-inside: avoid;
+        background-color: #fdfdfd;
+        border: 1px solid #e0e0e0;
+        padding: 8px;
+        border-radius: 4px;
+    }
+    .answer-key {
+        font-weight: bold;
+        color: #d35400;
+    }
+    .answer-explanation {
+        font-size: 9.5pt;
+        color: #555;
+        margin-top: 3px;
+    }
+
+    /* Section Title */
+    .section-title {
+        text-align: center;
+        font-size: 14pt;
+        font-weight: bold;
+        margin: 20px 0 15px 0;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        background-color: #ecf0f1;
+        padding: 5px;
+    }
+</style>
+</head>
+<body>
+
+
+<div class="exam-header">
+    <h1>Global Institute of Technology & Sciences</h1>
+    <h2>Department of Computer Science - End Semester Examination</h2>
+    <div class="meta-info">
+        <span>Subject: Advanced Java Programming (CS304)</span>
+        <span>Duration: 90 Minutes</span>
+        <span>Total Marks: 30</span>
+    </div>
+</div>
+
+<div class="student-info">
+    <div class="info-field">
+        <label>Student Name:</label>
+        <div class="line"></div>
+    </div>
+    <div class="info-field">
+        <label>Roll Number:</label>
+        <div class="line"></div>
+    </div>
+    <div class="info-field">
+        <label>Date:</label>
+        <div class="line"></div>
+    </div>
+    <div class="info-field">
+        <label>Signature:</label>
+        <div class="line"></div>
+    </div>
+</div>
+
+<div class="instructions">
+    <h3>General Instructions:</h3>
+    <ul>
+        <li>All questions are compulsory. Each question carries 1 mark.</li>
+        <li>There is no negative marking for incorrect answers.</li>
+        <li>Select the most appropriate option and mark it on the provided OMR sheet.</li>
+        <li>Use of electronic gadgets is strictly prohibited.</li>
+    </ul>
+</div>
+
+<div class="section-title">Multiple Choice Questions</div>
+
+<div class="questions-container">
+    
+    <div class="question">
+        <div class="question-text">1. Which of the following is a true statement regarding interfaces in Java 8 and later versions?</div>
+        <ol class="options">
+            <li>They can be instantiated using the `new` keyword.</li>
+            <li>They can contain default and static methods with implementations.</li>
+            <li>They can contain protected abstract methods.</li>
+            <li>They can maintain object state using instance variables.</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">2. What happens if a class implements two interfaces that contain a default method with the exact same signature?</div>
+        <ol class="options">
+            <li>The code compiles, and the first interface's method is used.</li>
+            <li>A runtime exception is thrown when the method is called.</li>
+            <li>A compilation error occurs unless the implementing class overrides the method.</li>
+            <li>The code compiles, and the second interface's method is used.</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">3. Which annotation ensures that an interface cannot have more than one abstract method?</div>
+        <ol class="options">
+            <li>@SingleAbstractMethod</li>
+            <li>@LambdaTarget</li>
+            <li>@FunctionalInterface</li>
+            <li>@Override</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">4. What is the primary difference between an abstract class and an interface regarding state?</div>
+        <ol class="options">
+            <li>Abstract classes can have instance variables, interfaces cannot.</li>
+            <li>Interfaces can have instance variables, abstract classes cannot.</li>
+            <li>Both can have instance variables.</li>
+            <li>Neither can have instance variables.</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">5. Which access modifiers are implicitly applied to all variables declared within a Java interface?</div>
+        <ol class="options">
+            <li>private static final</li>
+            <li>public static final</li>
+            <li>protected final</li>
+            <li>default static</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">6. Can an abstract class in Java be defined without any abstract methods?</div>
+        <ol class="options">
+            <li>No, it must have at least one abstract method.</li>
+            <li>Yes, it is perfectly legal.</li>
+            <li>Yes, but only if it implements an interface.</li>
+            <li>No, it will cause a runtime error.</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">7. Which of the following exceptions represents an Unchecked Exception?</div>
+        <ol class="options">
+            <li>java.io.IOException</li>
+            <li>java.sql.SQLException</li>
+            <li>java.lang.NullPointerException</li>
+            <li>java.lang.ClassNotFoundException</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">8. To be used in a `try-with-resources` statement, a class must implement which interface?</div>
+        <ol class="options">
+            <li>java.io.Serializable</li>
+            <li>java.lang.AutoCloseable</li>
+            <li>java.util.Disposable</li>
+            <li>java.io.CloseableResource</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">9. Under which condition will a `finally` block NOT execute?</div>
+        <ol class="options">
+            <li>If an exception is thrown inside the catch block.</li>
+            <li>If a `return` statement is executed in the try block.</li>
+            <li>If `System.exit(0)` is executed in the try block.</li>
+            <li>If no exception is thrown in the try block.</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">10. When a `try` block is followed by multiple `catch` blocks, what is the required order of catching exceptions?</div>
+        <ol class="options">
+            <li>Alphabetical order of exception names.</li>
+            <li>Superclass exceptions must be caught before subclass exceptions.</li>
+            <li>Subclass exceptions must be caught before superclass exceptions.</li>
+            <li>The order of catch blocks does not matter.</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">11. Which keyword is used in a method signature to indicate that the method delegates the responsibility of handling an exception to the caller?</div>
+        <ol class="options">
+            <li>throw</li>
+            <li>throws</li>
+            <li>catch</li>
+            <li>finally</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">12. How do you correctly create a custom checked exception in Java?</div>
+        <ol class="options">
+            <li>By implementing the `Throwable` interface.</li>
+            <li>By extending the `RuntimeException` class.</li>
+            <li>By extending the `Error` class.</li>
+            <li>By extending the `Exception` class.</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">13. Which class is specifically designed to read character-based data from a file?</div>
+        <ol class="options">
+            <li>FileInputStream</li>
+            <li>FileReader</li>
+            <li>DataInputStream</li>
+            <li>ObjectInputStream</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">14. What methods are declared within the `java.io.Serializable` interface?</div>
+        <ol class="options">
+            <li>writeObject() and readObject()</li>
+            <li>serialize() and deserialize()</li>
+            <li>clone()</li>
+            <li>None, it is a marker interface.</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">15. Which keyword is used to prevent a specific object attribute from being serialized?</div>
+        <ol class="options">
+            <li>volatile</li>
+            <li>static</li>
+            <li>transient</li>
+            <li>final</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">16. Why is `BufferedReader` generally preferred over reading directly with a `FileReader`?</div>
+        <ol class="options">
+            <li>It reads raw binary data accurately.</li>
+            <li>It automatically parses XML and JSON data.</li>
+            <li>It minimizes disk I/O operations by storing chunks of data in memory.</li>
+            <li>It is synchronized and thread-safe.</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">17. Executing `File f = new File("test.txt");` will:</div>
+        <ol class="options">
+            <li>Create an empty physical file on the hard drive immediately.</li>
+            <li>Create an abstract representation of a file path in memory.</li>
+            <li>Throw an exception if the file already exists.</li>
+            <li>Open the file for writing.</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">18. In the NIO.2 API, which class provides static utility methods for file operations like copy, move, and delete?</div>
+        <ol class="options">
+            <li>Path</li>
+            <li>Paths</li>
+            <li>Files</li>
+            <li>FileSystems</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">19. Which Collection implementation preserves insertion order and allows one null key?</div>
+        <ol class="options">
+            <li>TreeMap</li>
+            <li>HashMap</li>
+            <li>LinkedHashMap</li>
+            <li>Hashtable</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">20. What is the default initial capacity of an `ArrayList` in Java?</div>
+        <ol class="options">
+            <li>0</li>
+            <li>10</li>
+            <li>16</li>
+            <li>20</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">21. Which interface represents a collection that does not allow duplicate elements?</div>
+        <ol class="options">
+            <li>List</li>
+            <li>Queue</li>
+            <li>Set</li>
+            <li>Deque</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">22. What is the primary difference between `HashMap` and `ConcurrentHashMap`?</div>
+        <ol class="options">
+            <li>HashMap allows null keys, ConcurrentHashMap does not.</li>
+            <li>ConcurrentHashMap locks the entire map during writes.</li>
+            <li>HashMap is synchronized, ConcurrentHashMap is not.</li>
+            <li>ConcurrentHashMap cannot be used in multithreading.</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">23. If you need a collection that automatically sorts elements according to their natural ordering as they are added, you should use:</div>
+        <ol class="options">
+            <li>ArrayList</li>
+            <li>LinkedHashSet</li>
+            <li>TreeSet</li>
+            <li>PriorityList</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">24. What exception is thrown by a fail-fast iterator if the underlying collection is modified structurally during iteration?</div>
+        <ol class="options">
+            <li>ConcurrentModificationException</li>
+            <li>IllegalStateException</li>
+            <li>UnsupportedOperationException</li>
+            <li>CollectionModifiedException</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">25. In the Java Stream API, which of the following is a terminal operation?</div>
+        <ol class="options">
+            <li>filter()</li>
+            <li>map()</li>
+            <li>collect()</li>
+            <li>distinct()</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">26. What is the functional difference between `map()` and `flatMap()`?</div>
+        <ol class="options">
+            <li>map() is used for objects; flatMap() is used for primitives.</li>
+            <li>flatMap() can transform a single element into multiple elements, flattening the result.</li>
+            <li>map() executes eagerly; flatMap() executes lazily.</li>
+            <li>There is no difference; they are aliases.</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">27. The `Stream.filter()` method takes which functional interface as a parameter?</div>
+        <ol class="options">
+            <li>Consumer&lt;T&gt;</li>
+            <li>Function&lt;T, R&gt;</li>
+            <li>Supplier&lt;T&gt;</li>
+            <li>Predicate&lt;T&gt;</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">28. Which of the following is true about Java Streams?</div>
+        <ol class="options">
+            <li>A stream can be traversed multiple times.</li>
+            <li>Streams modify the underlying data source.</li>
+            <li>Once a terminal operation is invoked, the stream cannot be reused.</li>
+            <li>Streams hold data permanently in memory.</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">29. Which operation is used to combine the elements of a stream into a single summary result?</div>
+        <ol class="options">
+            <li>limit()</li>
+            <li>reduce()</li>
+            <li>concat()</li>
+            <li>skip()</li>
+        </ol>
+    </div>
+
+    <div class="question">
+        <div class="question-text">30. Which of the following is the modern (Java 16+) way to directly accumulate a stream into an unmodifiable List?</div>
+        <ol class="options">
+            <li>stream.collect(Collectors.toList())</li>
+            <li>stream.toList()</li>
+            <li>stream.asList()</li>
+            <li>stream.toArray()</li>
+        </ol>
+    </div>
+
+</div>
+
+<div class="page-break"></div>
+
+<div class="answers-header">
+    <h1>Instructor Copy - Answer Key & Explanations</h1>
+    <h2>Confidential - Do Not Distribute to Students</h2>
+</div>
+
+<div class="answers-container">
+    
+    <div class="answer-box">
+        <div class="answer-key">1. B</div>
+        <div class="answer-explanation">Since Java 8, interfaces can contain default and static methods with concrete implementations.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">2. C</div>
+        <div class="answer-explanation">To resolve the Diamond Problem, the compiler forces the implementing class to override the conflicting default method.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">3. C</div>
+        <div class="answer-explanation">@FunctionalInterface is a compiler-level annotation ensuring the interface has exactly one abstract method.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">4. A</div>
+        <div class="answer-explanation">Abstract classes can have instance variables to hold state, whereas interfaces can only have public static final constants.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">5. B</div>
+        <div class="answer-explanation">All fields in an interface are implicitly public, static, and final regardless of whether these modifiers are typed.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">6. B</div>
+        <div class="answer-explanation">An abstract class is not required to have abstract methods; the `abstract` keyword simply prevents direct instantiation.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">7. C</div>
+        <div class="answer-explanation">NullPointerException subclasses RuntimeException, making it an unchecked exception that does not require mandatory try-catch.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">8. B</div>
+        <div class="answer-explanation">The try-with-resources statement ensures that any resource implementing java.lang.AutoCloseable is closed automatically.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">9. C</div>
+        <div class="answer-explanation">Calling System.exit() halts the JVM immediately, which is the only standard scenario where a finally block is bypassed.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">10. C</div>
+        <div class="answer-explanation">Subclasses must be caught first. If a superclass is caught first, it will mask the subclass, leading to unreachable code (a compilation error).</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">11. B</div>
+        <div class="answer-explanation">The 'throws' keyword is attached to the method signature to declare that the method may throw specific exceptions.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">12. D</div>
+        <div class="answer-explanation">Custom checked exceptions are created by extending the Exception class (not RuntimeException, which creates unchecked exceptions).</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">13. B</div>
+        <div class="answer-explanation">FileReader is designed for reading streams of characters, handling appropriate encoding, unlike FileInputStream which reads raw bytes.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">14. D</div>
+        <div class="answer-explanation">Serializable is a marker interface, meaning it has no fields or methods. It merely tags a class as serializable for the JVM.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">15. C</div>
+        <div class="answer-explanation">The 'transient' keyword tells the JVM to ignore the variable during the serialization process.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">16. C</div>
+        <div class="answer-explanation">BufferedReader uses an internal memory buffer to read chunks of text at once, heavily reducing expensive OS-level disk I/O calls.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">17. B</div>
+        <div class="answer-explanation">The File constructor merely creates a reference to a path. The physical file is only created if createNewFile() is explicitly called.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">18. C</div>
+        <div class="answer-explanation">The java.nio.file.Files class contains static utility methods that operate on files, directories, and symbolic links.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">19. C</div>
+        <div class="answer-explanation">LinkedHashMap uses a doubly-linked list across its elements to maintain insertion order while offering HashMap's O(1) performance.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">20. B</div>
+        <div class="answer-explanation">The default initial capacity of an ArrayList backing array is 10.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">21. C</div>
+        <div class="answer-explanation">The Set interface models the mathematical set abstraction, enforcing the rule that no duplicate elements are permitted.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">22. A</div>
+        <div class="answer-explanation">ConcurrentHashMap does not allow null keys or values (to prevent ambiguity in concurrent environments) and handles synchronization at the segment level.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">23. C</div>
+        <div class="answer-explanation">TreeSet stores its elements in a sorted tree structure (Red-Black tree), maintaining natural ordering or custom Comparator ordering.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">24. A</div>
+        <div class="answer-explanation">Standard collection iterators are fail-fast and throw ConcurrentModificationException if they detect structural changes outside of the iterator's own methods.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">25. C</div>
+        <div class="answer-explanation">Terminal operations like collect(), count(), and forEach() trigger the processing of the stream pipeline.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">26. B</div>
+        <div class="answer-explanation">map() applies a one-to-one transformation. flatMap() applies a one-to-many transformation, flattening nested streams into a single stream.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">27. D</div>
+        <div class="answer-explanation">Predicate&lt;T&gt; takes an object of type T and returns a boolean, evaluating whether the element should be kept in the filtered stream.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">28. C</div>
+        <div class="answer-explanation">Java Streams are single-use. Once consumed by a terminal operation, an IllegalStateException is thrown if reused.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">29. B</div>
+        <div class="answer-explanation">The reduce() method performs a reduction on the elements of the stream, using an associative accumulation function to yield a single value.</div>
+    </div>
+
+    <div class="answer-box">
+        <div class="answer-key">30. B</div>
+        <div class="answer-explanation">Java 16 introduced the shorthand .toList() directly on the Stream interface, which yields an unmodifiable List.</div>
+    </div>
+
+</div>
+</body>
+</html>

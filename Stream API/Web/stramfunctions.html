@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java SE 17 (1Z0-829) - Stream API Tutorial</title>
+    <style>
+        :root {
+            --primary-color: #007396; /* Java Blue */
+            --text-color: #333;
+            --bg-color: #f9f9f9;
+            --code-bg: #282c34;
+            --code-text: #abb2bf;
+            --border-color: #ddd;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #fff;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background-color: #1a1a1a;
+            color: white;
+            border-bottom: 5px solid var(--primary-color);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        .instructor-bio {
+            background-color: #e6f7ff;
+            border-left: 5px solid var(--primary-color);
+            padding: 15px;
+            margin: 20px 0;
+            font-style: italic;
+        }
+        h2 {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 5px;
+            margin-top: 40px;
+        }
+        h3 {
+            color: #444;
+            margin-top: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        p, li {
+            font-size: 1.1em;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background-color: #fff;
+        }
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 10px 15px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            color: #333;
+        }
+        .exam-trap {
+            background-color: #ffeaea;
+            border: 1px solid #ffcaca;
+            border-left: 5px solid #ff4d4d;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .exam-trap strong {
+            color: #cc0000;
+        }
+        pre {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.05em;
+        }
+        code {
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .keyword { color: #c678dd; }
+        .type { color: #e5c07b; }
+        .string { color: #98c379; }
+        .comment { color: #5c6370; font-style: italic; }
+        .method { color: #61afef; }
+        
+        /* Grid styling specifically for the cheat sheet tables to save space */
+        .method-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Learn Java Stream API By Mohsin Ahmad</h1>
+        <p>A Comprehensive Guide for the 1Z0-829 Java SE 17 Developer Exam</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="instructor-bio">
+            <strong>About the Curriculum:</strong> Designed by a mentor with over 10 years of experience in enterprise software development and corporate training. This guide bridges core Java 17 concepts with practical patterns used across modern architectures, drawing from extensive expertise in Full Stack Development, Java, the MERN Stack, Python, Data Science, Power BI, Generative AI, and DSA.
+        </div>
+
+        <h2>1. What is a Stream? (Streams vs. Collections)</h2>
+        <p>A Stream in Java is a sequence of elements supporting sequential and parallel aggregate operations. It is crucial to understand that <strong>Streams do not store data</strong>. They pull data from a source (like a Collection), process it through a pipeline, and output a result.</p>
+        
+        
+
+        <ul>
+            <li><strong>No Storage:</strong> Collections are about <em>data</em>; Streams are about <em>action</em>.</li>
+            <li><strong>Functional Nature:</strong> Streams produce a result but do not modify the original data source.</li>
+            <li><strong>Laziness-seeking:</strong> Intermediate operations are "lazy" and are only executed when a terminal operation is invoked.</li>
+            <li><strong>Consumable:</strong> A stream can only be traversed once.</li>
+        </ul>
+
+        <div class="exam-trap">
+            <strong>🔥 Exam Trap: The IllegalStateException</strong><br>
+            If you try to call an operation on a Stream that has already had a terminal operation invoked on it, Java will throw an <code>IllegalStateException: stream has already been operated upon or closed</code>. You must create a new Stream to process the data again.
+        </div>
+
+        <h2>2. Creating Streams</h2>
+        <p>Streams can be created from arrays, collections, or generated from scratch. For the Java 17 exam, you must also be familiar with creating infinite streams.</p>
+
+<pre>
+<span class="keyword">import</span> java.util.Arrays;
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.stream.Stream;
+
+<span class="keyword">public class</span> <span class="type">StreamCreationDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// 1. From a Collection (Most Common)</span>
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; techStack = <span class="type">List</span>.<span class="method">of</span>(<span class="string">"Java"</span>, <span class="string">"React"</span>, <span class="string">"Node.js"</span>);
+        <span class="type">Stream</span>&lt;<span class="type">String</span>&gt; stream1 = techStack.<span class="method">stream</span>();
+
+        <span class="comment">// 2. From an Array</span>
+        <span class="type">String</span>[] pythonLibs = {<span class="string">"Pandas"</span>, <span class="string">"NumPy"</span>};
+        <span class="type">Stream</span>&lt;<span class="type">String</span>&gt; stream2 = <span class="type">Arrays</span>.<span class="method">stream</span>(pythonLibs);
+
+        <span class="comment">// 3. From Stream.of()</span>
+        <span class="type">Stream</span>&lt;<span class="type">String</span>&gt; stream3 = <span class="type">Stream</span>.<span class="method">of</span>(<span class="string">"Power BI"</span>, <span class="string">"Tableau"</span>);
+
+        <span class="comment">// 4. Infinite Stream (Iterate) - MUST use limit() later</span>
+        <span class="type">Stream</span>&lt;<span class="type">Integer</span>&gt; evenNumbers = <span class="type">Stream</span>.<span class="method">iterate</span>(<span class="string">0</span>, n -&gt; n + <span class="string">2</span>);
+
+        <span class="comment">// 5. Infinite Stream (Generate) - Useful for random data or mock AI outputs</span>
+        <span class="type">Stream</span>&lt;<span class="type">Double</span>&gt; randomData = <span class="type">Stream</span>.<span class="method">generate</span>(<span class="type">Math</span>::random);
+    }
+}
+</pre>
+
+        <h2>3. Intermediate Operations</h2>
+        <p>Intermediate operations transform a Stream into another Stream. Because they are lazy, they don't execute until a terminal operation kicks off the pipeline.</p>
+        
+        
+
+<pre>
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.stream.Collectors;
+
+<span class="keyword">class</span> <span class="type">Course</span> {
+    <span class="type">String</span> name;
+    <span class="keyword">int</span> durationHours;
+    <span class="keyword">public</span> <span class="method">Course</span>(<span class="type">String</span> n, <span class="keyword">int</span> d) { <span class="keyword">this</span>.name = n; <span class="keyword">this</span>.durationHours = d; }
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getName</span>() { <span class="keyword">return</span> name; }
+}
+
+<span class="keyword">public class</span> <span class="type">IntermediateDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">Course</span>&gt; curriculum = <span class="type">List</span>.<span class="method">of</span>(
+            <span class="keyword">new</span> <span class="type">Course</span>(<span class="string">"MERN Stack"</span>, <span class="string">80</span>),
+            <span class="keyword">new</span> <span class="type">Course</span>(<span class="string">"Generative AI Basics"</span>, <span class="string">20</span>),
+            <span class="keyword">new</span> <span class="type">Course</span>(<span class="string">"Data Science Fundamentals"</span>, <span class="string">120</span>),
+            <span class="keyword">new</span> <span class="type">Course</span>(<span class="string">"Python Scripting"</span>, <span class="string">40</span>)
+        );
+
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; result = curriculum.<span class="method">stream</span>()
+            .<span class="method">filter</span>(c -&gt; c.durationHours &gt; <span class="string">30</span>)      <span class="comment">// Intermediate: Keep > 30h</span>
+            .<span class="method">map</span>(<span class="type">Course</span>::getName)                   <span class="comment">// Intermediate: Course to String</span>
+            .<span class="method">sorted</span>()                               <span class="comment">// Intermediate: Sort Strings</span>
+            .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">toList</span>());          <span class="comment">// Terminal: Gather results</span>
+
+        <span class="type">System</span>.out.<span class="method">println</span>(result); 
+    }
+}
+</pre>
+
+        <h2>4. Terminal Operations</h2>
+        <p>Terminal operations produce a non-stream result (like a primitive, an Object, a Collection, or void) and effectively "close" the stream.</p>
+
+        <div class="exam-trap">
+            <strong>🔥 Exam Trap: Short-Circuiting</strong><br>
+            If you have an infinite stream (e.g., <code>Stream.generate()</code>), calling <code>count()</code> or <code>forEach()</code> will cause an infinite loop. However, calling <code>findFirst()</code> or <code>anyMatch()</code> is safe because they "short-circuit" and stop the stream as soon as they find a result.
+        </div>
+
+        <h2>5. Primitive Streams</h2>
+        <p>Standard streams (<code>Stream&lt;Integer&gt;</code>) use wrapper classes, causing autoboxing overhead. For math-heavy tasks, Java provides <code>IntStream</code>, <code>LongStream</code>, and <code>DoubleStream</code>.</p>
+
+<pre>
+<span class="keyword">import</span> java.util.List;
+
+<span class="keyword">public class</span> <span class="type">PrimitiveStreamDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">Course</span>&gt; bootcamp = <span class="type">List</span>.<span class="method">of</span>(
+            <span class="keyword">new</span> <span class="type">Course</span>(<span class="string">"Java 17"</span>, <span class="string">40</span>),
+            <span class="keyword">new</span> <span class="type">Course</span>(<span class="string">"Power BI"</span>, <span class="string">25</span>)
+        );
+
+        <span class="keyword">int</span> totalHours = bootcamp.<span class="method">stream</span>()
+            .<span class="method">mapToInt</span>(c -&gt; c.durationHours) 
+            .<span class="method">sum</span>();
+
+        <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Total Bootcamp Hours: "</span> + totalHours); <span class="comment">// 65</span>
+    }
+}
+</pre>
+
+        <h2>6. The Optional Class</h2>
+        <p>Introduced to avoid <code>NullPointerException</code>, terminal operations like <code>findFirst()</code> or <code>max()</code> return an <code>Optional&lt;T&gt;</code> because the stream might be empty.</p>
+
+<pre>
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.Optional;
+
+<span class="keyword">public class</span> <span class="type">OptionalDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; tools = <span class="type">List</span>.<span class="method">of</span>(<span class="string">"Docker"</span>, <span class="string">"Jenkins"</span>, <span class="string">"Kubernetes"</span>);
+
+        <span class="type">Optional</span>&lt;<span class="type">String</span>&gt; result = tools.<span class="method">stream</span>()
+            .<span class="method">filter</span>(t -&gt; t.<span class="method">startsWith</span>(<span class="string">"Z"</span>))
+            .<span class="method">findFirst</span>();
+
+        <span class="type">String</span> tool = result.<span class="method">orElse</span>(<span class="string">"No tool found"</span>);
+        <span class="type">System</span>.out.<span class="method">println</span>(tool); 
+    }
+}
+</pre>
+
+        <h2>7. Advanced Collectors (Grouping & Partitioning)</h2>
+        <p>The <code>Collectors</code> utility class is a massive topic on the 1Z0-829 exam. You must know how to restructure data into complex Maps.</p>
+
+<pre>
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.Map;
+<span class="keyword">import</span> java.util.stream.Collectors;
+
+<span class="keyword">class</span> <span class="type">Student</span> {
+    <span class="type">String</span> name;
+    <span class="type">String</span> track; 
+    <span class="keyword">public</span> <span class="method">Student</span>(<span class="type">String</span> n, <span class="type">String</span> t) { name = n; track = t; }
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getTrack</span>() { <span class="keyword">return</span> track; }
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">toString</span>() { <span class="keyword">return</span> name; }
+}
+
+<span class="keyword">public class</span> <span class="type">AdvancedCollectorsDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">Student</span>&gt; cohort = <span class="type">List</span>.<span class="method">of</span>(
+            <span class="keyword">new</span> <span class="type">Student</span>(<span class="string">"Alice"</span>, <span class="string">"MERN"</span>),
+            <span class="keyword">new</span> <span class="type">Student</span>(<span class="string">"Bob"</span>, <span class="string">"Data Science"</span>),
+            <span class="keyword">new</span> <span class="type">Student</span>(<span class="string">"Charlie"</span>, <span class="string">"MERN"</span>)
+        );
+
+        <span class="comment">// 1. Grouping by track</span>
+        <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">List</span>&lt;<span class="type">Student</span>&gt;&gt; studentsByTrack = cohort.<span class="method">stream</span>()
+            .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">groupingBy</span>(<span class="type">Student</span>::getTrack));
+
+        <span class="type">System</span>.out.<span class="method">println</span>(studentsByTrack);
+        <span class="comment">// {Data Science=[Bob], MERN=[Alice, Charlie]}</span>
+    }
+}
+</pre>
+
+        <h2>8. 🔥 Java Stream API – Complete Method Categories Reference</h2>
+        <p>Stream methods strictly divide into major categories. Keep this cheat sheet handy for exam preparation.</p>
+        
+        
+
+        <h3>1️⃣ Stream Creation Methods</h3>
+        <table>
+            <tr><th>Method</th><th>Description</th></tr>
+            <tr><td><code>stream()</code></td><td>Collection se stream</td></tr>
+            <tr><td><code>parallelStream()</code></td><td>Parallel stream</td></tr>
+            <tr><td><code>Stream.of()</code></td><td>Direct stream create</td></tr>
+            <tr><td><code>Arrays.stream()</code></td><td>Array se stream</td></tr>
+            <tr><td><code>Stream.generate()</code></td><td>Infinite stream</td></tr>
+            <tr><td><code>Stream.iterate()</code></td><td>Iterative infinite stream</td></tr>
+            <tr><td><code>IntStream.range()</code></td><td>Range numbers</td></tr>
+            <tr><td><code>IntStream.rangeClosed()</code></td><td>Inclusive range</td></tr>
+        </table>
+
+        <h3>2️⃣ Intermediate Operations (Lazy)</h3>
+        <p>Ye execution tab hota hai jab terminal operation lagta hai.</p>
+        
+        <div class="method-grid">
+            <div>
+                <h4>🔹 Filtering</h4>
+                <table>
+                    <tr><th>Method</th></tr>
+                    <tr><td><code>filter()</code></td></tr>
+                    <tr><td><code>distinct()</code></td></tr>
+                    <tr><td><code>limit()</code></td></tr>
+                    <tr><td><code>skip()</code></td></tr>
+                    <tr><td><code>takeWhile()</code> (Java 9+)</td></tr>
+                    <tr><td><code>dropWhile()</code> (Java 9+)</td></tr>
+                </table>
+            </div>
+            <div>
+                <h4>🔹 Mapping / Transformation</h4>
+                <table>
+                    <tr><th>Method</th></tr>
+                    <tr><td><code>map()</code></td></tr>
+                    <tr><td><code>mapToInt()</code>, <code>mapToLong()</code>, <code>mapToDouble()</code></td></tr>
+                    <tr><td><code>flatMap()</code></td></tr>
+                    <tr><td><code>flatMapToInt()</code>, <code>flatMapToLong()</code>, <code>flatMapToDouble()</code></td></tr>
+                </table>
+            </div>
+            <div>
+                <h4>🔹 Sorting & Peeking</h4>
+                <table>
+                    <tr><th>Method</th></tr>
+                    <tr><td><code>sorted()</code></td></tr>
+                    <tr><td><code>sorted(Comparator)</code></td></tr>
+                    <tr><td><code>Comparator.naturalOrder()</code></td></tr>
+                    <tr><td><code>Comparator.reverseOrder()</code></td></tr>
+                    <tr><td><code>peek()</code> <em>(Used for debugging)</em></td></tr>
+                </table>
+            </div>
+        </div>
+
+        <h3>3️⃣ Terminal Operations</h3>
+        <p>Ye stream ko execute karte hain.</p>
+
+        <div class="method-grid">
+            <div>
+                <h4>🔹 Iteration & Matching</h4>
+                <table>
+                    <tr><th>Method</th></tr>
+                    <tr><td><code>forEach()</code></td></tr>
+                    <tr><td><code>forEachOrdered()</code></td></tr>
+                    <tr><td><code>anyMatch()</code></td></tr>
+                    <tr><td><code>allMatch()</code></td></tr>
+                    <tr><td><code>noneMatch()</code></td></tr>
+                </table>
+            </div>
+            <div>
+                <h4>🔹 Finding & Reduction</h4>
+                <table>
+                    <tr><th>Method</th></tr>
+                    <tr><td><code>findFirst()</code></td></tr>
+                    <tr><td><code>findAny()</code></td></tr>
+                    <tr><td><code>reduce()</code></td></tr>
+                    <tr><td><code>count()</code></td></tr>
+                    <tr><td><code>min()</code>, <code>max()</code></td></tr>
+                </table>
+            </div>
+            <div>
+                <h4>🔹 Primitive Terminals & Collecting</h4>
+                <table>
+                    <tr><th>Method</th></tr>
+                    <tr><td><code>sum()</code></td></tr>
+                    <tr><td><code>average()</code></td></tr>
+                    <tr><td><code>summaryStatistics()</code></td></tr>
+                    <tr><td><code>collect()</code></td></tr>
+                    <tr><td><code>toArray()</code></td></tr>
+                </table>
+            </div>
+        </div>
+
+        <h3>4️⃣ Collectors Class Methods</h3>
+        <p>Ye <code>Collectors</code> class ke static methods hote hain.</p>
+
+        <div class="method-grid">
+            <div>
+                <h4>🔹 Basic Collectors & Grouping</h4>
+                <table>
+                    <tr><th>Method</th></tr>
+                    <tr><td><code>toList()</code>, <code>toSet()</code>, <code>toMap()</code></td></tr>
+                    <tr><td><code>toCollection()</code></td></tr>
+                    <tr><td><code>joining()</code></td></tr>
+                    <tr><td><code>groupingBy()</code></td></tr>
+                    <tr><td><code>groupingByConcurrent()</code></td></tr>
+                    <tr><td><code>partitioningBy()</code></td></tr>
+                </table>
+            </div>
+            <div>
+                <h4>🔹 Mapping / Downstream</h4>
+                <table>
+                    <tr><th>Method</th></tr>
+                    <tr><td><code>mapping()</code>, <code>collectingAndThen()</code></td></tr>
+                    <tr><td><code>reducing()</code>, <code>counting()</code></td></tr>
+                    <tr><td><code>summingInt()</code>, <code>summingLong()</code>, <code>summingDouble()</code></td></tr>
+                    <tr><td><code>averagingInt()</code>, <code>averagingLong()</code>, <code>averagingDouble()</code></td></tr>
+                    <tr><td><code>summarizingInt()</code>, <code>summarizingLong()</code>, <code>summarizingDouble()</code></td></tr>
+                    <tr><td><code>maxBy()</code>, <code>minBy()</code></td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="method-grid">
+            <div>
+                <h3>5️⃣ Primitive Stream Special Methods</h3>
+                <table>
+                    <tr><th>IntStream / LongStream / DoubleStream</th></tr>
+                    <tr><td><code>sum()</code>, <code>average()</code></td></tr>
+                    <tr><td><code>max()</code>, <code>min()</code></td></tr>
+                    <tr><td><code>range()</code>, <code>rangeClosed()</code></td></tr>
+                    <tr><td><code>boxed()</code></td></tr>
+                </table>
+            </div>
+            <div>
+                <h3>6️⃣ Conversion Methods</h3>
+                <table>
+                    <tr><th>Method</th></tr>
+                    <tr><td><code>boxed()</code></td></tr>
+                    <tr><td><code>asLongStream()</code></td></tr>
+                    <tr><td><code>asDoubleStream()</code></td></tr>
+                </table>
+            </div>
+        </div>
+
+        <h3>7️⃣ Short Summary Structure</h3>
+        <p>Stream → Intermediate → Terminal</p>
+<pre>
+list.<span class="method">stream</span>()
+    .<span class="method">filter</span>(x -&gt; x &gt; <span class="string">10</span>)
+    .<span class="method">map</span>(x -&gt; x * <span class="string">2</span>)
+    .<span class="method">sorted</span>()
+    .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">toList</span>());
+</pre>
+        <h2>9. Real-World Stream Pipelines & Advanced Chaining</h2>
+        <p>For the OCP exam and enterprise-level development, you rarely use just one stream operation. You build pipelines. Let's break down three advanced scenarios.</p>
+
+        <h3>Scenario 1: Text Processing and Primitive Reduction</h3>
+<pre>
+<span class="keyword">import</span> java.util.Arrays;
+<span class="keyword">import</span> java.util.List;
+
+<span class="keyword">public class</span> <span class="type">TextProcessingDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">String</span> input = <span class="string">"Java 17 brings pattern matching to the switch statement"</span>;
+        <span class="keyword">int</span> n = <span class="string">5</span>; 
+        
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; list = <span class="type">Arrays</span>.<span class="method">asList</span>(input.<span class="method">split</span>(<span class="string">"\\s+"</span>));
+
+        <span class="keyword">int</span> totalLength = list.<span class="method">stream</span>()
+            .<span class="method">filter</span>(s -&gt; s.<span class="method">length</span>() &gt; n)   
+            .<span class="method">mapToInt</span>(<span class="type">String</span>::length)      
+            .<span class="method">sum</span>();                        
+
+        <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Total characters in long words: "</span> + totalLength);
+    }
+}
+</pre>
+
+        <h3>Scenario 2: Nested Streams and Safe Optional Handling</h3>
+<pre>
+<span class="keyword">import</span> java.util.List;
+
+<span class="keyword">class</span> <span class="type">BootcampStudent</span> {
+    <span class="type">String</span> name;
+    <span class="type">List</span>&lt;<span class="type">Integer</span>&gt; scores;
+    <span class="keyword">public</span> <span class="method">BootcampStudent</span>(<span class="type">String</span> n, <span class="type">List</span>&lt;<span class="type">Integer</span>&gt; s) { name = n; scores = s; }
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getName</span>() { <span class="keyword">return</span> name; }
+    <span class="keyword">public</span> <span class="type">List</span>&lt;<span class="type">Integer</span>&gt; <span class="method">getScores</span>() { <span class="keyword">return</span> scores; }
+}
+
+<span class="keyword">public class</span> <span class="type">StudentGradesDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">BootcampStudent</span>&gt; students = <span class="type">List</span>.<span class="method">of</span>(
+            <span class="keyword">new</span> <span class="type">BootcampStudent</span>(<span class="string">"Aarav"</span>, <span class="type">List</span>.<span class="method">of</span>(<span class="string">85</span>, <span class="string">90</span>, <span class="string">95</span>)),
+            <span class="keyword">new</span> <span class="type">BootcampStudent</span>(<span class="string">"Priya"</span>, <span class="type">List</span>.<span class="method">of</span>()) 
+        );
+
+        students.<span class="method">stream</span>().<span class="method">forEach</span>(student -&gt; {
+            <span class="keyword">double</span> average = student.<span class="method">getScores</span>()
+                .<span class="method">stream</span>()
+                .<span class="method">mapToInt</span>(<span class="type">Integer</span>::intValue) 
+                .<span class="method">average</span>()                   
+                .<span class="method">orElse</span>(<span class="string">0.0</span>);                
+
+            <span class="type">System</span>.out.<span class="method">printf</span>(<span class="string">"%s - Average Score: %.1f%n"</span>, student.<span class="method">getName</span>(), average);
+        });
+    }
+}
+</pre>
+
+        <h3>Scenario 3: The Ultimate Data Cleaning Pipeline</h3>
+<pre>
+<span class="keyword">import</span> java.util.Arrays;
+<span class="keyword">import</span> java.util.List;
+
+<span class="keyword">public class</span> <span class="type">DataCleaningDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">Integer</span>&gt; nums = <span class="type">Arrays</span>.<span class="method">asList</span>(<span class="string">2</span>, <span class="string">3</span>, <span class="string">9</span>, <span class="string">4</span>, <span class="string">2</span>, <span class="string">8</span>);
+        
+        <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Executing Chained Pipeline:"</span>);
+        nums.<span class="method">stream</span>()
+            .<span class="method">filter</span>(n -&gt; n % <span class="string">2</span> == <span class="string">0</span>)  
+            .<span class="method">map</span>(n -&gt; n + <span class="string">1</span>)          
+            .<span class="method">distinct</span>()               
+            .<span class="method">sorted</span>()                 
+            .<span class="method">forEach</span>(<span class="type">System</span>.out::<span class="method">println</span>); 
+    }
+}
+</pre>
+
+        <h2>10. Hands-On Practice Questions & Solutions</h2>
+        <p>Try to solve these scenarios before looking at the solutions.</p>
+
+        <h3>Question 1: Filtering and Joining Strings</h3>
+<pre>
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.stream.Collectors;
+
+<span class="keyword">public class</span> <span class="type">Q1_JoiningDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; langs = <span class="type">List</span>.<span class="method">of</span>(<span class="string">"Go"</span>, <span class="string">"Java"</span>, <span class="string">"Python"</span>, <span class="string">"C"</span>, <span class="string">"Ruby"</span>);
+
+        <span class="type">String</span> result = langs.<span class="method">stream</span>()
+            .<span class="method">filter</span>(lang -&gt; lang.<span class="method">length</span>() &gt;= <span class="string">4</span>)
+            .<span class="method">map</span>(<span class="type">String</span>::toUpperCase)
+            .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">joining</span>(<span class="string">", "</span>)); 
+
+        <span class="type">System</span>.out.<span class="method">println</span>(result); <span class="comment">// Output: JAVA, PYTHON, RUBY</span>
+    }
+}
+</pre>
+
+        <h3>Question 2: Math with Primitive Streams</h3>
+<pre>
+<span class="keyword">import</span> java.util.List;
+
+<span class="keyword">public class</span> <span class="type">Q2_MathDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">Integer</span>&gt; numbers = <span class="type">List</span>.<span class="method">of</span>(<span class="string">1</span>, <span class="string">2</span>, <span class="string">3</span>, <span class="string">4</span>, <span class="string">5</span>);
+
+        <span class="keyword">int</span> sumOfOddSquares = numbers.<span class="method">stream</span>()
+            .<span class="method">filter</span>(n -&gt; n % <span class="string">2</span> != <span class="string">0</span>)        
+            .<span class="method">mapToInt</span>(n -&gt; n * n)           
+            .<span class="method">sum</span>();                         
+
+        <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Result: "</span> + sumOfOddSquares); <span class="comment">// 35</span>
+    }
+}
+</pre>
+
+        <h3>Question 3: The flatMap Transformation</h3>
+<pre>
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.stream.Collectors;
+
+<span class="keyword">class</span> <span class="type">Department</span> {
+    <span class="type">List</span>&lt;<span class="type">String</span>&gt; employees;
+    <span class="keyword">public</span> <span class="method">Department</span>(<span class="type">List</span>&lt;<span class="type">String</span>&gt; e) { employees = e; }
+    <span class="keyword">public</span> <span class="type">List</span>&lt;<span class="type">String</span>&gt; <span class="method">getEmployees</span>() { <span class="keyword">return</span> employees; }
+}
+
+<span class="keyword">public class</span> <span class="type">Q3_FlatMapDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">Department</span>&gt; company = <span class="type">List</span>.<span class="method">of</span>(
+            <span class="keyword">new</span> <span class="type">Department</span>(<span class="type">List</span>.<span class="method">of</span>(<span class="string">"Alice"</span>, <span class="string">"Bob"</span>)),
+            <span class="keyword">new</span> <span class="type">Department</span>(<span class="type">List</span>.<span class="method">of</span>(<span class="string">"Charlie"</span>, <span class="string">"Dave"</span>))
+        );
+
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; allEmployees = company.<span class="method">stream</span>()
+            .<span class="method">flatMap</span>(dept -&gt; dept.<span class="method">getEmployees</span>().<span class="method">stream</span>()) 
+            .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">toList</span>());
+
+        <span class="type">System</span>.out.<span class="method">println</span>(allEmployees); 
+    }
+}
+</pre>
+
+        <h3>Question 4: Grouping Data (groupingBy)</h3>
+<pre>
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.Map;
+<span class="keyword">import</span> java.util.stream.Collectors;
+
+<span class="keyword">class</span> <span class="type">Product</span> {
+    <span class="type">String</span> name, category;
+    <span class="keyword">public</span> <span class="method">Product</span>(<span class="type">String</span> n, <span class="type">String</span> c) { name = n; category = c; }
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getCategory</span>() { <span class="keyword">return</span> category; }
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getName</span>() { <span class="keyword">return</span> name; }
+}
+
+<span class="keyword">public class</span> <span class="type">Q4_GroupingDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">Product</span>&gt; inventory = <span class="type">List</span>.<span class="method">of</span>(
+            <span class="keyword">new</span> <span class="type">Product</span>(<span class="string">"Laptop"</span>, <span class="string">"Electronics"</span>),
+            <span class="keyword">new</span> <span class="type">Product</span>(<span class="string">"Desk"</span>, <span class="string">"Furniture"</span>),
+            <span class="keyword">new</span> <span class="type">Product</span>(<span class="string">"Mouse"</span>, <span class="string">"Electronics"</span>)
+        );
+
+        <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">List</span>&lt;<span class="type">String</span>&gt;&gt; grouped = inventory.<span class="method">stream</span>()
+            .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">groupingBy</span>(
+                <span class="type">Product</span>::getCategory, 
+                <span class="type">Collectors</span>.<span class="method">mapping</span>(<span class="type">Product</span>::getName, <span class="type">Collectors</span>.<span class="method">toList</span>())
+            ));
+
+        <span class="type">System</span>.out.<span class="method">println</span>(grouped); 
+    }
+}
+</pre>
+
+        <h3>Question 5: Partitioning Data (partitioningBy)</h3>
+<pre>
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.Map;
+<span class="keyword">import</span> java.util.stream.Collectors;
+
+<span class="keyword">public class</span> <span class="type">Q5_PartitioningDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">Integer</span>&gt; scores = <span class="type">List</span>.<span class="method">of</span>(<span class="string">45</span>, <span class="string">82</span>, <span class="string">90</span>, <span class="string">68</span>, <span class="string">75</span>);
+
+        <span class="type">Map</span>&lt;<span class="type">Boolean</span>, <span class="type">List</span>&lt;<span class="type">Integer</span>&gt;&gt; passFailMap = scores.<span class="method">stream</span>()
+            .<span class="method">collect</span>(<span class="type">Collectors</span>.<span class="method">partitioningBy</span>(score -&gt; score &gt;= <span class="string">70</span>));
+
+        <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Passed: "</span> + passFailMap.<span class="method">get</span>(<span class="keyword">true</span>));  
+        <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Failed: "</span> + passFailMap.<span class="method">get</span>(<span class="keyword">false</span>)); 
+    }
+}
+</pre>
+
+        <h3>Question 6: Safe Searching with Optionals</h3>
+<pre>
+<span class="keyword">import</span> java.util.List;
+<span class="keyword">import</span> java.util.Comparator;
+
+<span class="keyword">public class</span> <span class="type">Q6_OptionalDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">Integer</span>&gt; emptyScores = <span class="type">List</span>.<span class="method">of</span>();
+
+        <span class="keyword">try</span> {
+            <span class="keyword">int</span> highest = emptyScores.<span class="method">stream</span>()
+                .<span class="method">max</span>(<span class="type">Comparator</span>.<span class="method">naturalOrder</span>())
+                .<span class="method">orElseThrow</span>(() -&gt; <span class="keyword">new</span> <span class="type">IllegalArgumentException</span>(<span class="string">"No scores available!"</span>));
+                
+        } <span class="keyword">catch</span> (<span class="type">Exception</span> e) {
+            <span class="type">System</span>.out.<span class="method">println</span>(e.<span class="method">getMessage</span>()); 
+        }
+    }
+}
+</pre>
+
+    </div>
+</body>
+</html>

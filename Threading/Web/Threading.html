@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java SE 17 (1Z0-829) - Concurrency & Multithreading Tutorial</title>
+    <style>
+        :root {
+            --primary-color: #d32f2f; /* Threading Red/Dark */
+            --text-color: #333;
+            --bg-color: #f9f9f9;
+            --code-bg: #282c34;
+            --code-text: #abb2bf;
+            --border-color: #ddd;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #fff;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background-color: #1a1a1a;
+            color: white;
+            border-bottom: 5px solid var(--primary-color);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        .instructor-bio {
+            background-color: #fff0f0;
+            border-left: 5px solid var(--primary-color);
+            padding: 15px;
+            margin: 20px 0;
+            font-style: italic;
+        }
+        h2 {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 5px;
+            margin-top: 40px;
+        }
+        h3 {
+            color: #444;
+            margin-top: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        p, li {
+            font-size: 1.1em;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background-color: #fff;
+        }
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 10px 15px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            color: #333;
+        }
+        .exam-trap {
+            background-color: #ffeaea;
+            border: 1px solid #ffcaca;
+            border-left: 5px solid #ff4d4d;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .exam-trap strong {
+            color: #cc0000;
+        }
+        pre {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.05em;
+        }
+        code {
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .keyword { color: #c678dd; }
+        .type { color: #e5c07b; }
+        .string { color: #98c379; }
+        .comment { color: #5c6370; font-style: italic; }
+        .method { color: #61afef; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Learn Java Concurrency By Mohsin Ahmad</h1>
+        <p>A Comprehensive Guide for the 1Z0-829 Java SE 17 Developer Exam</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="instructor-bio">
+            <strong>About the Curriculum:</strong> Designed by a mentor with over 10 years of experience in enterprise software development and corporate training. This guide bridges core Java 17 concepts with practical patterns used across modern architectures, drawing from extensive expertise in Full Stack Development, Java, the MERN Stack, Python, Data Science, Power BI, Generative AI, DSA, Cloud Computing (AWS), and Microservices architecture.
+        </div>
+
+        <h2>1. Easy Definitions: Concurrency vs. Multithreading</h2>
+        <p>Before writing code, you must understand the difference between these core concepts. The exam will test your architectural understanding of them.</p>
+
+        <ul>
+            <li><strong>A Process:</strong> An executing program (like opening your web browser). It has its own memory space.</li>
+            <li><strong>A Thread:</strong> The smallest unit of execution <em>within</em> a process. Multiple threads share the same memory space of their parent process.</li>
+            <li><strong>Multithreading:</strong> A specific form of concurrency where a single application creates multiple threads to perform tasks seemingly at the same time (e.g., downloading a file while keeping the UI responsive).</li>
+            <li><strong>Concurrency (The "Juggler"):</strong> Dealing with multiple tasks at once. One CPU core switches context between Thread A and Thread B so fast that it <em>looks</em> like they are running simultaneously.</li>
+            <li><strong>Parallelism (The "Team"):</strong> Doing multiple tasks at exactly the same time. Requires a multi-core CPU where Core 1 runs Thread A and Core 2 runs Thread B simultaneously.</li>
+        </ul>
+
+        <h2>2. The Thread Lifecycle in Java</h2>
+        <p>A thread in Java is represented by the <code>java.lang.Thread.State</code> enum. It transitions through these states during its lifetime:</p>
+
+        
+
+        <table>
+            <tr>
+                <th>State</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><strong>NEW</strong></td>
+                <td>Thread object is created, but <code>start()</code> hasn't been called yet.</td>
+            </tr>
+            <tr>
+                <td><strong>RUNNABLE</strong></td>
+                <td>Ready to run or currently running. (Java doesn't distinguish between "ready" and "running" in the enum).</td>
+            </tr>
+            <tr>
+                <td><strong>BLOCKED</strong></td>
+                <td>Waiting to acquire a monitor lock (e.g., waiting to enter a <code>synchronized</code> block).</td>
+            </tr>
+            <tr>
+                <td><strong>WAITING</strong></td>
+                <td>Waiting indefinitely for another thread to perform an action (e.g., calling <code>Object.wait()</code> or <code>Thread.join()</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>TIMED_WAITING</strong></td>
+                <td>Waiting for a specified amount of time (e.g., <code>Thread.sleep(1000)</code>).</td>
+            </tr>
+            <tr>
+                <td><strong>TERMINATED</strong></td>
+                <td>The <code>run()</code> method has completed execution or thrown an unhandled exception.</td>
+            </tr>
+        </table>
+
+        <div class="exam-trap">
+            <strong>🔥 Exam Trap: Calling run() instead of start()</strong><br>
+            If you call <code>myThread.run()</code> directly, it does NOT create a new thread. It just executes the run method sequentially in the <em>current</em> main thread. You MUST call <code>myThread.start()</code> to spin up a new concurrent thread.
+        </div>
+
+        <h2>3. Various Ways to Achieve Concurrency in Java 17</h2>
+        <p>Java's concurrency API has evolved massively. For the Java 17 OCP, you need to know the legacy ways (just in case), but focus heavily on the modern <code>ExecutorService</code> and <code>CompletableFuture</code> architectures.</p>
+
+        <h3>Example 1: The Legacy Way (Implementing Runnable)</h3>
+        <p>This is the foundational way to define a task. We implement <code>Runnable</code> and pass it to a <code>Thread</code> object.</p>
+
+<pre>
+<span class="keyword">class</span> <span class="type">DataProcessorTask</span> <span class="keyword">implements</span> <span class="type">Runnable</span> {
+    <span class="keyword">private String</span> datasetName;
+    <span class="keyword">public</span> <span class="method">DataProcessorTask</span>(<span class="type">String</span> name) { <span class="keyword">this</span>.datasetName = name; }
+
+    <span class="keyword">@Override</span>
+    <span class="keyword">public void</span> <span class="method">run</span>() {
+        <span class="type">System</span>.out.<span class="method">println</span>(<span class="type">Thread</span>.<span class="method">currentThread</span>().<span class="method">getName</span>() + <span class="string">" is processing "</span> + datasetName);
+    }
+}
+
+<span class="keyword">public class</span> <span class="type">RunnableDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Thread</span> t1 = <span class="keyword">new</span> <span class="type">Thread</span>(<span class="keyword">new</span> <span class="type">DataProcessorTask</span>(<span class="string">"Dataset_A"</span>));
+        <span class="type">Thread</span> t2 = <span class="keyword">new</span> <span class="type">Thread</span>(<span class="keyword">new</span> <span class="type">DataProcessorTask</span>(<span class="string">"Dataset_B"</span>));
+        
+        t1.<span class="method">start</span>(); <span class="comment">// Transitions from NEW to RUNNABLE</span>
+        t2.<span class="method">start</span>();
+    }
+}
+</pre>
+
+        <h3>Example 2: Thread Pools (ExecutorService)</h3>
+        <p>Manually creating threads is expensive and bad for memory. <code>ExecutorService</code> uses a "pool" of reusable threads.</p>
+
+<pre>
+<span class="keyword">import</span> java.util.concurrent.ExecutorService;
+<span class="keyword">import</span> java.util.concurrent.Executors;
+
+<span class="keyword">public class</span> <span class="type">ExecutorServiceDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Creates a pool of exactly 3 threads</span>
+        <span class="type">ExecutorService</span> executor = <span class="type">Executors</span>.<span class="method">newFixedThreadPool</span>(<span class="string">3</span>);
+
+        <span class="comment">// Submitting 5 tasks. The 3 threads will process them, </span>
+        <span class="comment">// and the remaining 2 tasks wait in a queue until a thread is free.</span>
+        <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="string">1</span>; i &lt;= <span class="string">5</span>; i++) {
+            <span class="keyword">final int</span> taskId = i;
+            executor.<span class="method">execute</span>(() -&gt; {
+                <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Executing Task "</span> + taskId + <span class="string">" by "</span> + <span class="type">Thread</span>.<span class="method">currentThread</span>().<span class="method">getName</span>());
+            });
+        }
+        
+        <span class="comment">// Exam Trap: Always shut down your executor, or the program won't terminate!</span>
+        executor.<span class="method">shutdown</span>(); 
+    }
+}
+</pre>
+
+        <h3>Example 3: Returning Results (Callable & Future)</h3>
+        <p><code>Runnable</code> returns <code>void</code>. What if your concurrent task needs to calculate something and return a result? You use <code>Callable&lt;T&gt;</code>, which returns a <code>Future&lt;T&gt;</code>.</p>
+
+<pre>
+<span class="keyword">import</span> java.util.concurrent.*;
+
+<span class="keyword">public class</span> <span class="type">CallableFutureDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) <span class="keyword">throws</span> <span class="type">Exception</span> {
+        <span class="type">ExecutorService</span> executor = <span class="type">Executors</span>.<span class="method">newSingleThreadExecutor</span>();
+
+        <span class="comment">// Callable allows returning a value and throwing exceptions</span>
+        <span class="type">Callable</span>&lt;<span class="type">Integer</span>&gt; dbQueryTask = () -&gt; {
+            <span class="type">Thread</span>.<span class="method">sleep</span>(<span class="string">2000</span>); <span class="comment">// Simulate heavy database query</span>
+            <span class="keyword">return</span> <span class="string">404</span>; 
+        };
+
+        <span class="comment">// submit() returns a Future object</span>
+        <span class="type">Future</span>&lt;<span class="type">Integer</span>&gt; futureResult = executor.<span class="method">submit</span>(dbQueryTask);
+        
+        <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Doing other work while query runs..."</span>);
+
+        <span class="comment">// future.get() is BLOCKING. The main thread will pause here until the result is ready.</span>
+        <span class="type">Integer</span> result = futureResult.<span class="method">get</span>(); 
+        <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Database returned: "</span> + result);
+        
+        executor.<span class="method">shutdown</span>();
+    }
+}
+</pre>
+
+        <h3>Example 4: Modern Asynchronous Programming (CompletableFuture)</h3>
+        <p>Introduced in Java 8 and heavily expanded up to Java 17, <code>CompletableFuture</code> allows you to chain tasks together asynchronously without blocking the main thread using `.get()`.</p>
+
+<pre>
+<span class="keyword">import</span> java.util.concurrent.CompletableFuture;
+
+<span class="keyword">public class</span> <span class="type">CompletableFutureDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        
+        <span class="comment">// supplyAsync runs a task in a background ForkJoinPool thread</span>
+        <span class="type">CompletableFuture</span>.<span class="method">supplyAsync</span>(() -&gt; {
+            <span class="keyword">return</span> <span class="string">"Raw Data from API"</span>;
+            
+        }).<span class="method">thenApply</span>(data -&gt; {
+            <span class="comment">// thenApply transforms the data (like map in Streams)</span>
+            <span class="keyword">return</span> data.<span class="method">toUpperCase</span>();
+            
+        }).<span class="method">thenAccept</span>(finalData -&gt; {
+            <span class="comment">// thenAccept consumes the data but returns nothing (void)</span>
+            <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Final output: "</span> + finalData);
+        });
+
+        <span class="comment">// Just keeping main thread alive long enough for async task to finish</span>
+        <span class="keyword">try</span> { <span class="type">Thread</span>.<span class="method">sleep</span>(<span class="string">1000</span>); } <span class="keyword">catch</span> (<span class="type">InterruptedException</span> e) {}
+    }
+}
+</pre>
+
+        <h3>Example 5: Combining Multiple Async Tasks</h3>
+        <p>A massive benefit of <code>CompletableFuture</code> is waiting for multiple independent services (like a Microservices architecture) to finish, and combining their results.</p>
+
+<pre>
+<span class="keyword">import</span> java.util.concurrent.CompletableFuture;
+
+<span class="keyword">public class</span> <span class="type">CombineFuturesDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) <span class="keyword">throws</span> <span class="type">Exception</span> {
+        
+        <span class="type">CompletableFuture</span>&lt;<span class="type">String</span>&gt; fetchUser = <span class="type">CompletableFuture</span>.<span class="method">supplyAsync</span>(() -&gt; <span class="string">"Mohsin"</span>);
+        <span class="type">CompletableFuture</span>&lt;<span class="type">Integer</span>&gt; fetchCreditScore = <span class="type">CompletableFuture</span>.<span class="method">supplyAsync</span>(() -&gt; <span class="string">750</span>);
+
+        <span class="comment">// thenCombine waits for both to finish, then merges the results</span>
+        <span class="type">CompletableFuture</span>&lt;<span class="type">String</span>&gt; combinedResponse = fetchUser.<span class="method">thenCombine</span>(fetchCreditScore, 
+            (user, score) -&gt; user + <span class="string">" has a credit score of "</span> + score);
+
+        <span class="type">System</span>.out.<span class="method">println</span>(combinedResponse.<span class="method">get</span>()); 
+    }
+}
+</pre>
+
+        <h2>4. Thread Safety and Synchronization</h2>
+        <p>When multiple threads access the same shared memory, you get <strong>Race Conditions</strong>. Java provides several mechanisms to synchronize memory access.</p>
+
+        <h3>Example 6: The Race Condition (The Problem)</h3>
+
+<pre>
+<span class="keyword">class</span> <span class="type">Counter</span> {
+    <span class="keyword">int</span> count = <span class="string">0</span>;
+    <span class="keyword">public void</span> <span class="method">increment</span>() { 
+        count++; <span class="comment">// NOT thread-safe! (Read, Add, Write operations)</span>
+    }
+}
+<span class="comment">// If 1000 threads call increment(), the final result will likely NOT be 1000.</span>
+</pre>
+
+        <h3>Example 7: The Legacy Solution (synchronized)</h3>
+        <p>Adding the <code>synchronized</code> keyword ensures only one thread can execute the method at a time. It uses the object's intrinsic monitor lock.</p>
+
+<pre>
+<span class="keyword">class</span> <span class="type">SyncCounter</span> {
+    <span class="keyword">int</span> count = <span class="string">0</span>;
+    <span class="keyword">public synchronized void</span> <span class="method">increment</span>() { 
+        count++; 
+    }
+}
+</pre>
+
+        <h3>Example 8: The Modern Solution (Atomic Classes)</h3>
+        <p>For simple counters and flags, <code>java.util.concurrent.atomic</code> classes are significantly faster than <code>synchronized</code> because they use non-blocking CAS (Compare-And-Swap) hardware instructions.</p>
+
+<pre>
+<span class="keyword">import</span> java.util.concurrent.atomic.AtomicInteger;
+
+<span class="keyword">class</span> <span class="type">AtomicCounter</span> {
+    <span class="keyword">private</span> <span class="type">AtomicInteger</span> count = <span class="keyword">new</span> <span class="type">AtomicInteger</span>(<span class="string">0</span>);
+    
+    <span class="keyword">public void</span> <span class="method">increment</span>() { 
+        count.<span class="method">incrementAndGet</span>(); <span class="comment">// Thread-safe and very fast!</span>
+    }
+    
+    <span class="keyword">public int</span> <span class="method">getCount</span>() { <span class="keyword">return</span> count.<span class="method">get</span>(); }
+}
+</pre>
+
+        <h3>Example 9: Advanced Locking (ReentrantLock)</h3>
+        <p><code>ReentrantLock</code> offers much more control than the <code>synchronized</code> keyword, such as fairness policies, interruptible lock attempts, and the ability to try for a lock and give up if it's busy.</p>
+
+<pre>
+<span class="keyword">import</span> java.util.concurrent.locks.Lock;
+<span class="keyword">import</span> java.util.concurrent.locks.ReentrantLock;
+
+<span class="keyword">class</span> <span class="type">InventorySystem</span> {
+    <span class="keyword">private final</span> <span class="type">Lock</span> lock = <span class="keyword">new</span> <span class="type">ReentrantLock</span>();
+    <span class="keyword">private int</span> stock = <span class="string">10</span>;
+
+    <span class="keyword">public void</span> <span class="method">purchaseItem</span>() {
+        lock.<span class="method">lock</span>(); <span class="comment">// Thread blocks here until lock is acquired</span>
+        <span class="keyword">try</span> {
+            <span class="keyword">if</span> (stock &gt; <span class="string">0</span>) {
+                stock--;
+                <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Purchased! Stock left: "</span> + stock);
+            }
+        } <span class="keyword">finally</span> {
+            <span class="comment">// Exam Trap: ALWAYS unlock inside a finally block to prevent deadlocks!</span>
+            lock.<span class="method">unlock</span>(); 
+        }
+    }
+}
+</pre>
+
+        <h3>Example 10: Concurrency Utilities (CountDownLatch)</h3>
+        <p>The <code>java.util.concurrent</code> package includes higher-level synchronizers. <code>CountDownLatch</code> allows one or more threads to wait until a set of operations being performed in other threads completes.</p>
+
+<pre>
+<span class="keyword">import</span> java.util.concurrent.CountDownLatch;
+<span class="keyword">import</span> java.util.concurrent.ExecutorService;
+<span class="keyword">import</span> java.util.concurrent.Executors;
+
+<span class="keyword">public class</span> <span class="type">CountDownLatchDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) <span class="keyword">throws</span> <span class="type">InterruptedException</span> {
+        <span class="type">ExecutorService</span> executor = <span class="type">Executors</span>.<span class="method">newFixedThreadPool</span>(<span class="string">3</span>);
+        <span class="type">CountDownLatch</span> latch = <span class="keyword">new</span> <span class="type">CountDownLatch</span>(<span class="string">3</span>); <span class="comment">// Wait for 3 tasks</span>
+
+        <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="string">1</span>; i &lt;= <span class="string">3</span>; i++) {
+            executor.<span class="method">execute</span>(() -&gt; {
+                <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Service starting up..."</span>);
+                latch.<span class="method">countDown</span>(); <span class="comment">// Decrement the count</span>
+            });
+        }
+
+        <span class="comment">// Main thread pauses here until the latch count reaches zero</span>
+        latch.<span class="method">await</span>(); 
+        <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"All services started. Main application running!"</span>);
+        
+        executor.<span class="method">shutdown</span>();
+    }
+}
+</pre>
+<h2>5. Real-World Concurrency Lab Exercises</h2>
+        <p>To master the 1Z0-829 exam and enterprise development, you must be able to solve complex architectural problems using threads. Here are 8 hands-on lab exercises for practice.</p>
+
+        <h3>Lab 1: The Deadlock Scenario & Resolution</h3>
+        <p><strong>Scenario:</strong> Create a situation where two threads are blocked forever, each waiting on the other to release a resource. Then, provide the resolved version.</p>
+        
+        
+
+<pre>
+<span class="comment">// --- PART A: THE DEADLOCK (Problem) ---</span>
+<span class="keyword">public class</span> <span class="type">DeadlockDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="keyword">final</span> <span class="type">Object</span> resource1 = <span class="keyword">new</span> <span class="type">Object</span>();
+        <span class="keyword">final</span> <span class="type">Object</span> resource2 = <span class="keyword">new</span> <span class="type">Object</span>();
+
+        <span class="type">Thread</span> t1 = <span class="keyword">new</span> <span class="type">Thread</span>(() -&gt; {
+            <span class="keyword">synchronized</span> (resource1) {
+                <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Thread 1: Locked Resource 1"</span>);
+                <span class="keyword">try</span> { <span class="type">Thread</span>.<span class="method">sleep</span>(<span class="string">100</span>); } <span class="keyword">catch</span> (<span class="type">Exception</span> e) {}
+                
+                <span class="keyword">synchronized</span> (resource2) { <span class="comment">// Waits for Resource 2 forever</span>
+                    <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Thread 1: Locked Resource 2"</span>);
+                }
+            }
+        });
+
+        <span class="type">Thread</span> t2 = <span class="keyword">new</span> <span class="type">Thread</span>(() -&gt; {
+            <span class="keyword">synchronized</span> (resource2) {
+                <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Thread 2: Locked Resource 2"</span>);
+                <span class="keyword">try</span> { <span class="type">Thread</span>.<span class="method">sleep</span>(<span class="string">100</span>); } <span class="keyword">catch</span> (<span class="type">Exception</span> e) {}
+                
+                <span class="keyword">synchronized</span> (resource1) { <span class="comment">// Waits for Resource 1 forever</span>
+                    <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Thread 2: Locked Resource 1"</span>);
+                }
+            }
+        });
+
+        t1.<span class="method">start</span>(); 
+        t2.<span class="method">start</span>();
+    }
+}
+
+<span class="comment">// --- PART B: THE RESOLUTION (Safe Ordering) ---</span>
+<span class="comment">// To fix this, both threads MUST request locks in the exact same order.</span>
+<span class="comment">// If Thread 2 locks resource1 first, then resource2, the deadlock is broken.</span>
+</pre>
+
+        <h3>Lab 2: Concurrent Prime Factorization</h3>
+        <p><strong>Scenario:</strong> Utilize a thread pool to concurrently compute the prime factors of all numbers up to a given number. Print the format: <code>Number: factor1 factor2 ...</code></p>
+
+<pre>
+<span class="keyword">import</span> java.util.concurrent.ExecutorService;
+<span class="keyword">import</span> java.util.concurrent.Executors;
+
+<span class="keyword">public class</span> <span class="type">PrimeFactorsPool</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="keyword">int</span> limit = <span class="string">20</span>;
+        <span class="type">ExecutorService</span> executor = <span class="type">Executors</span>.<span class="method">newFixedThreadPool</span>(<span class="string">4</span>);
+
+        <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="string">2</span>; i &lt;= limit; i++) {
+            <span class="keyword">final int</span> num = i;
+            executor.<span class="method">execute</span>(() -&gt; {
+                <span class="type">StringBuilder</span> factors = <span class="keyword">new</span> <span class="type">StringBuilder</span>(num + <span class="string">": "</span>);
+                <span class="keyword">int</span> temp = num;
+                <span class="keyword">for</span> (<span class="keyword">int</span> div = <span class="string">2</span>; div &lt;= temp; div++) {
+                    <span class="keyword">while</span> (temp % div == <span class="string">0</span>) {
+                        factors.<span class="method">append</span>(div).<span class="method">append</span>(<span class="string">" "</span>);
+                        temp /= div;
+                    }
+                }
+                <span class="type">System</span>.out.<span class="method">println</span>(factors.<span class="method">toString</span>());
+            });
+        }
+        executor.<span class="method">shutdown</span>();
+    }
+}
+</pre>
+
+        <h3>Lab 3: Multi-threaded Matrix Multiplication</h3>
+        <p><strong>Scenario:</strong> Perform matrix multiplication where each thread calculates exactly one row of the resulting matrix.</p>
+
+        
+
+<pre>
+<span class="keyword">class</span> <span class="type">RowMultiplier</span> <span class="keyword">implements</span> <span class="type">Runnable</span> {
+    <span class="keyword">private int</span>[][] A, B, C;
+    <span class="keyword">private int</span> row;
+
+    <span class="keyword">public</span> <span class="method">RowMultiplier</span>(<span class="keyword">int</span>[][] A, <span class="keyword">int</span>[][] B, <span class="keyword">int</span>[][] C, <span class="keyword">int</span> row) {
+        <span class="keyword">this</span>.A = A; <span class="keyword">this</span>.B = B; <span class="keyword">this</span>.C = C; <span class="keyword">this</span>.row = row;
+    }
+
+    <span class="keyword">@Override</span>
+    <span class="keyword">public void</span> <span class="method">run</span>() {
+        <span class="keyword">int</span> colsB = B[<span class="string">0</span>].length;
+        <span class="keyword">int</span> commonDim = A[<span class="string">0</span>].length;
+        <span class="keyword">for</span> (<span class="keyword">int</span> j = <span class="string">0</span>; j &lt; colsB; j++) {
+            C[row][j] = <span class="string">0</span>;
+            <span class="keyword">for</span> (<span class="keyword">int</span> k = <span class="string">0</span>; k &lt; commonDim; k++) {
+                C[row][j] += A[row][k] * B[k][j];
+            }
+        }
+    }
+}
+
+<span class="keyword">public class</span> <span class="type">MatrixMultiply</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) <span class="keyword">throws</span> <span class="type">InterruptedException</span> {
+        <span class="keyword">int</span>[][] A = { {<span class="string">1</span>, <span class="string">2</span>}, {<span class="string">3</span>, <span class="string">4</span>} };
+        <span class="keyword">int</span>[][] B = { {<span class="string">2</span>, <span class="string">0</span>}, {<span class="string">1</span>, <span class="string">2</span>} };
+        <span class="keyword">int</span>[][] C = <span class="keyword">new int</span>[<span class="string">2</span>][<span class="string">2</span>];
+        
+        <span class="type">Thread</span>[] threads = <span class="keyword">new</span> <span class="type">Thread</span>[A.length];
+        <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="string">0</span>; i &lt; A.length; i++) {
+            threads[i] = <span class="keyword">new</span> <span class="type">Thread</span>(<span class="keyword">new</span> <span class="type">RowMultiplier</span>(A, B, C, i));
+            threads[i].<span class="method">start</span>();
+        }
+        
+        <span class="comment">// Wait for all calculations to finish before printing</span>
+        <span class="keyword">for</span> (<span class="type">Thread</span> t : threads) { t.<span class="method">join</span>(); }
+        
+        <span class="comment">// Output: C = [[4, 4], [10, 8]]</span>
+    }
+}
+</pre>
+
+        <h3>Lab 4: The Calculator & Shared Counter</h3>
+        <p><strong>Scenario:</strong> Prompt for two messages via threads. Create a calculator (handles up to 2 decimals, rejects negatives). Update a shared counter synchronously whenever an operation happens.</p>
+
+<pre>
+<span class="keyword">import</span> java.util.Scanner;
+
+<span class="keyword">class</span> <span class="type">OperationCounter</span> {
+    <span class="keyword">private int</span> count = <span class="string">0</span>;
+    <span class="keyword">public synchronized void</span> <span class="method">increment</span>() { count++; }
+    <span class="keyword">public int</span> <span class="method">getCount</span>() { <span class="keyword">return</span> count; }
+}
+
+<span class="keyword">public class</span> <span class="type">MultiTaskApp</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) <span class="keyword">throws</span> <span class="type">InterruptedException</span> {
+        <span class="comment">// Part 1: Concurrent Messages</span>
+        <span class="type">Thread</span> msgThread = <span class="keyword">new</span> <span class="type">Thread</span>(() -&gt; <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Message 1: Service Started"</span>));
+        <span class="type">Thread</span> msgThread2 = <span class="keyword">new</span> <span class="type">Thread</span>(() -&gt; <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Message 2: Awaiting Input"</span>));
+        msgThread.<span class="method">start</span>(); msgThread2.<span class="method">start</span>();
+        msgThread.<span class="method">join</span>(); msgThread2.<span class="method">join</span>();
+
+        <span class="comment">// Part 2: Calculator & Sync Counter</span>
+        <span class="type">OperationCounter</span> counter = <span class="keyword">new</span> <span class="type">OperationCounter</span>();
+        
+        <span class="type">Runnable</span> calcTask = () -&gt; {
+            <span class="keyword">try</span> {
+                <span class="keyword">double</span> num1 = <span class="string">10.55</span>; <span class="comment">// Mocking input for demo</span>
+                <span class="keyword">double</span> num2 = <span class="string">5.20</span>;
+                <span class="keyword">if</span> (num1 &lt; <span class="string">0</span> || num2 &lt; <span class="string">0</span>) <span class="keyword">throw new</span> <span class="type">IllegalArgumentException</span>(<span class="string">"Negatives not allowed!"</span>);
+                
+                <span class="type">System</span>.out.<span class="method">printf</span>(<span class="string">"Sum: %.2f%n"</span>, (num1 + num2));
+                counter.<span class="method">increment</span>(); <span class="comment">// Thread-safe update</span>
+            } <span class="keyword">catch</span> (<span class="type">Exception</span> e) {
+                <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Error: "</span> + e.<span class="method">getMessage</span>());
+            }
+        };
+
+        <span class="type">Thread</span> calc1 = <span class="keyword">new</span> <span class="type">Thread</span>(calcTask);
+        calc1.<span class="method">start</span>(); calc1.<span class="method">join</span>();
+        
+        <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Total Operations Performed: "</span> + counter.<span class="method">getCount</span>());
+    }
+}
+</pre>
+
+        <h3>Lab 5: E-Commerce Concurrent Order Processing</h3>
+        <p><strong>Scenario:</strong> Process multiple customer orders simultaneously. Compute total cost (price × quantity) and print receipts concurrently.</p>
+
+<pre>
+<span class="keyword">class</span> <span class="type">OrderProcessor</span> <span class="keyword">implements</span> <span class="type">Runnable</span> {
+    <span class="keyword">private String</span> customerName;
+    <span class="keyword">private double</span> price;
+    <span class="keyword">private int</span> quantity;
+
+    <span class="keyword">public</span> <span class="method">OrderProcessor</span>(<span class="type">String</span> name, <span class="keyword">double</span> p, <span class="keyword">int</span> q) {
+        customerName = name; price = p; quantity = q;
+    }
+
+    <span class="keyword">@Override</span>
+    <span class="keyword">public void</span> <span class="method">run</span>() {
+        <span class="keyword">double</span> total = price * quantity;
+        <span class="type">System</span>.out.<span class="method">printf</span>(<span class="string">"Receipt for %s: %d items @ $%.2f = Total: $%.2f%n"</span>, 
+                          customerName, quantity, price, total);
+    }
+}
+
+<span class="keyword">public class</span> <span class="type">StoreFront</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">Thread</span> o1 = <span class="keyword">new</span> <span class="type">Thread</span>(<span class="keyword">new</span> <span class="type">OrderProcessor</span>(<span class="string">"Alice"</span>, <span class="string">15.50</span>, <span class="string">2</span>));
+        <span class="type">Thread</span> o2 = <span class="keyword">new</span> <span class="type">Thread</span>(<span class="keyword">new</span> <span class="type">OrderProcessor</span>(<span class="string">"Bob"</span>, <span class="string">9.99</span>, <span class="string">5</span>));
+        
+        o1.<span class="method">start</span>(); 
+        o2.<span class="method">start</span>();
+    }
+}
+</pre>
+
+        <h3>Lab 6: Concurrent Merge Sort</h3>
+        <p><strong>Scenario:</strong> Sort an array of integers efficiently using a multi-threaded merge sort approach, showing the divide-and-conquer strategy across threads.</p>
+
+        
+
+<pre>
+<span class="keyword">import</span> java.util.Arrays;
+
+<span class="keyword">class</span> <span class="type">MergeSortThread</span> <span class="keyword">extends</span> <span class="type">Thread</span> {
+    <span class="keyword">private int</span>[] array;
+
+    <span class="keyword">public</span> <span class="method">MergeSortThread</span>(<span class="keyword">int</span>[] array) { <span class="keyword">this</span>.array = array; }
+    <span class="keyword">public int</span>[] <span class="method">getSortedArray</span>() { <span class="keyword">return</span> array; }
+
+    <span class="keyword">@Override</span>
+    <span class="keyword">public void</span> <span class="method">run</span>() {
+        <span class="keyword">if</span> (array.length &lt;= <span class="string">1</span>) <span class="keyword">return</span>;
+        
+        <span class="keyword">int</span> mid = array.length / <span class="string">2</span>;
+        <span class="keyword">int</span>[] left = <span class="type">Arrays</span>.<span class="method">copyOfRange</span>(array, <span class="string">0</span>, mid);
+        <span class="keyword">int</span>[] right = <span class="type">Arrays</span>.<span class="method">copyOfRange</span>(array, mid, array.length);
+
+        <span class="comment">// Create sub-threads for left and right halves</span>
+        <span class="type">MergeSortThread</span> leftThread = <span class="keyword">new</span> <span class="type">MergeSortThread</span>(left);
+        <span class="type">MergeSortThread</span> rightThread = <span class="keyword">new</span> <span class="type">MergeSortThread</span>(right);
+        
+        leftThread.<span class="method">start</span>(); rightThread.<span class="method">start</span>();
+        
+        <span class="keyword">try</span> {
+            leftThread.<span class="method">join</span>(); rightThread.<span class="method">join</span>();
+        } <span class="keyword">catch</span> (<span class="type">InterruptedException</span> e) {}
+
+        merge(leftThread.<span class="method">getSortedArray</span>(), rightThread.<span class="method">getSortedArray</span>(), array);
+        <span class="type">System</span>.out.<span class="method">println</span>(<span class="type">Thread</span>.<span class="method">currentThread</span>().<span class="method">getName</span>() + <span class="string">" merged: "</span> + <span class="type">Arrays</span>.<span class="method">toString</span>(array));
+    }
+
+    <span class="keyword">private void</span> <span class="method">merge</span>(<span class="keyword">int</span>[] left, <span class="keyword">int</span>[] right, <span class="keyword">int</span>[] result) {
+        <span class="keyword">int</span> i = <span class="string">0</span>, j = <span class="string">0</span>, k = <span class="string">0</span>;
+        <span class="keyword">while</span> (i &lt; left.length && j &lt; right.length) {
+            result[k++] = (left[i] &lt;= right[j]) ? left[i++] : right[j++];
+        }
+        <span class="keyword">while</span> (i &lt; left.length) result[k++] = left[i++];
+        <span class="keyword">while</span> (j &lt; right.length) result[k++] = right[j++];
+    }
+}
+</pre>
+
+        <h3>Lab 7: ItemType Extending Thread Class</h3>
+        <p><strong>Scenario:</strong> Create an <code>ItemType</code> class extending <code>Thread</code>. Calculate total amount (cost × items) and display to two decimal places.</p>
+
+<pre>
+<span class="keyword">class</span> <span class="type">ItemType</span> <span class="keyword">extends</span> <span class="type">Thread</span> {
+    <span class="keyword">private String</span> name;
+    <span class="keyword">private double</span> costPerItem;
+    <span class="keyword">private int</span> noOfItems;
+
+    <span class="keyword">public</span> <span class="method">ItemType</span>() {}
+    <span class="keyword">public</span> <span class="method">ItemType</span>(<span class="type">String</span> n, <span class="keyword">double</span> c, <span class="keyword">int</span> no) {
+        name = n; costPerItem = c; noOfItems = no;
+    }
+
+    <span class="keyword">public String</span> <span class="method">getItemName</span>() { <span class="keyword">return</span> name; }
+    <span class="comment">// Other getters/setters omitted for brevity</span>
+
+    <span class="keyword">@Override</span>
+    <span class="keyword">public void</span> <span class="method">run</span>() {
+        <span class="keyword">double</span> total = costPerItem * noOfItems;
+        <span class="type">System</span>.out.<span class="method">printf</span>(<span class="string">"Total amount for %s: %.2f%n"</span>, name, total);
+    }
+}
+
+<span class="keyword">public class</span> <span class="type">Main</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">ItemType</span> t1 = <span class="keyword">new</span> <span class="type">ItemType</span>(<span class="string">"Office Chair"</span>, <span class="string">150.55</span>, <span class="string">4</span>);
+        <span class="type">ItemType</span> t2 = <span class="keyword">new</span> <span class="type">ItemType</span>(<span class="string">"Desk"</span>, <span class="string">299.99</span>, <span class="string">2</span>);
+        
+        t1.<span class="method">start</span>();
+        t2.<span class="method">start</span>();
+    }
+}
+</pre>
+
+        <h3>Lab 8: Literature Research - Character Frequency Counter</h3>
+        <p><strong>Scenario:</strong> A literature researcher needs to count character frequencies across massive novel strings. Use a thread per string to calculate local counts and speed up the computation.</p>
+
+<pre>
+<span class="keyword">import</span> java.util.HashMap;
+<span class="keyword">import</span> java.util.Map;
+
+<span class="keyword">class</span> <span class="type">FrequencyCounter</span> <span class="keyword">extends</span> <span class="type">Thread</span> {
+    <span class="keyword">private String</span> text;
+    <span class="keyword">private</span> <span class="type">Map</span>&lt;<span class="type">Character</span>, <span class="type">Integer</span>&gt; freqMap = <span class="keyword">new</span> <span class="type">HashMap</span>&lt;&gt;();
+
+    <span class="keyword">public</span> <span class="method">FrequencyCounter</span>(<span class="type">String</span> text) { <span class="keyword">this</span>.text = text; }
+
+    <span class="keyword">@Override</span>
+    <span class="keyword">public void</span> <span class="method">run</span>() {
+        <span class="keyword">for</span> (<span class="keyword">char</span> c : text.<span class="method">toCharArray</span>()) {
+            <span class="keyword">if</span> (<span class="type">Character</span>.<span class="method">isLetter</span>(c)) {
+                c = <span class="type">Character</span>.<span class="method">toLowerCase</span>(c);
+                freqMap.<span class="method">put</span>(c, freqMap.<span class="method">getOrDefault</span>(c, <span class="string">0</span>) + <span class="string">1</span>);
+            }
+        }
+    }
+
+    <span class="keyword">public void</span> <span class="method">printFrequency</span>() {
+        <span class="type">System</span>.out.<span class="method">println</span>(<span class="type">Thread</span>.<span class="method">currentThread</span>().<span class="method">getName</span>() + <span class="string">" Frequencies: "</span> + freqMap);
+    }
+}
+
+<span class="keyword">public class</span> <span class="type">LiteratureApp</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) <span class="keyword">throws</span> <span class="type">InterruptedException</span> {
+        <span class="type">String</span> novelPart1 = <span class="string">"It was the best of times, it was the worst of times..."</span>;
+        <span class="type">String</span> novelPart2 = <span class="string">"Call me Ishmael. Some years ago..."</span>;
+
+        <span class="type">FrequencyCounter</span> t1 = <span class="keyword">new</span> <span class="type">FrequencyCounter</span>(novelPart1);
+        <span class="type">FrequencyCounter</span> t2 = <span class="keyword">new</span> <span class="type">FrequencyCounter</span>(novelPart2);
+        
+        t1.<span class="method">start</span>(); t2.<span class="method">start</span>();
+        
+        <span class="comment">// Wait for both heavy computations to finish</span>
+        t1.<span class="method">join</span>(); t2.<span class="method">join</span>();
+        
+        t1.<span class="method">printFrequency</span>();
+        t2.<span class="method">printFrequency</span>();
+    }
+}
+</pre>
+
+    </div>
+</body>
+</html>

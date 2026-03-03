@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java SE 17 (1Z0-829) - JDBC & CRUD Operations Tutorial</title>
+    <style>
+        :root {
+            --primary-color: #5382a1; /* MySQL/Database Blue */
+            --text-color: #333;
+            --bg-color: #f9f9f9;
+            --code-bg: #282c34;
+            --code-text: #abb2bf;
+            --border-color: #ddd;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #fff;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background-color: #1a1a1a;
+            color: white;
+            border-bottom: 5px solid var(--primary-color);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        .instructor-bio {
+            background-color: #eaf3f8;
+            border-left: 5px solid var(--primary-color);
+            padding: 15px;
+            margin: 20px 0;
+            font-style: italic;
+        }
+        h2 {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 5px;
+            margin-top: 40px;
+        }
+        h3 {
+            color: #444;
+            margin-top: 30px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        p, li {
+            font-size: 1.1em;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background-color: #fff;
+        }
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 10px 15px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            color: #333;
+        }
+        .exam-trap {
+            background-color: #ffeaea;
+            border: 1px solid #ffcaca;
+            border-left: 5px solid #ff4d4d;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .exam-trap strong {
+            color: #cc0000;
+        }
+        pre {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.05em;
+        }
+        code {
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .keyword { color: #c678dd; }
+        .type { color: #e5c07b; }
+        .string { color: #98c379; }
+        .comment { color: #5c6370; font-style: italic; }
+        .method { color: #61afef; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Learn Java JDBC & CRUD By Mohsin Ahmad</h1>
+        <p>A Comprehensive Guide for the 1Z0-829 Java SE 17 Developer Exam</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="instructor-bio">
+            <strong>About the Curriculum:</strong> Designed by a mentor with over 10 years of experience in enterprise software development and corporate training. This guide bridges core Java 17 concepts with practical patterns used across modern architectures, drawing from extensive expertise in Full Stack Development, Java, the MERN Stack, Python, Data Science, Power BI, Generative AI, and Relational Databases.
+        </div>
+
+        <h2>1. Easy Definition: What is JDBC?</h2>
+        <p>JDBC stands for <strong>Java Database Connectivity</strong>. Think of it as a universal translator or a bridge. Java speaks object-oriented code, and databases (like MySQL, Oracle, PostgreSQL) speak SQL. JDBC is the API that allows your Java application to talk to <em>any</em> relational database using a standard set of rules.</p>
+
+        
+
+        <ul>
+            <li><strong>JDBC API:</strong> The interfaces and classes provided by Java (in the <code>java.sql</code> package).</li>
+            <li><strong>JDBC Driver:</strong> A database-specific software component (usually a `.jar` file) that translates JDBC calls into the specific language of your database (e.g., the MySQL Connector).</li>
+        </ul>
+
+        <h2>2. The Core Interfaces (The Analogy)</h2>
+        <p>To understand JDBC, just imagine you are ordering food from a restaurant:</p>
+        <table>
+            <tr>
+                <th>Interface</th>
+                <th>Real-World Analogy</th>
+                <th>Role in JDBC</th>
+            </tr>
+            <tr>
+                <td><code>Connection</code></td>
+                <td>Making the phone call to the restaurant.</td>
+                <td>Establishes a session with the database using a URL, username, and password.</td>
+            </tr>
+            <tr>
+                <td><code>Statement / PreparedStatement</code></td>
+                <td>The delivery vehicle carrying your order.</td>
+                <td>Transports your SQL query (like SELECT or INSERT) from Java to the Database.</td>
+            </tr>
+            <tr>
+                <td><code>ResultSet</code></td>
+                <td>The delivery box arriving at your door.</td>
+                <td>Holds the data returned by the database after executing a SELECT query.</td>
+            </tr>
+        </table>
+
+        <h2>3. The 5 Steps of JDBC Connection</h2>
+        <p>Every JDBC program follows the exact same workflow. <em>(Note: In modern Java, Step 1 is often automatic, but it's good to know for legacy code).</em></p>
+
+        <ol>
+            <li><strong>Load the Driver:</strong> <code>Class.forName("com.mysql.cj.jdbc.Driver");</code></li>
+            <li><strong>Establish Connection:</strong> Use <code>DriverManager.getConnection(url, user, pass)</code>.</li>
+            <li><strong>Create a Statement:</strong> Use <code>connection.prepareStatement(sql)</code>.</li>
+            <li><strong>Execute the Query:</strong> Use <code>executeQuery()</code> for reading data, or <code>executeUpdate()</code> for modifying data.</li>
+            <li><strong>Process Results & Close:</strong> Loop through the <code>ResultSet</code>, and close the connection to free up memory.</li>
+        </ol>
+
+        <div class="exam-trap">
+            <strong>🔥 Exam Trap: Statement vs PreparedStatement</strong><br>
+            The exam heavily tests this. You should almost NEVER use a standard <code>Statement</code>. Always use <code>PreparedStatement</code>. Why? Because <code>PreparedStatement</code> prevents <strong>SQL Injection Attacks</strong> by pre-compiling the SQL query and treating user inputs strictly as raw text, not executable code. It is also faster for repeated queries.
+        </div>
+
+        <h2>4. Deep Dive: CRUD Operations with Code</h2>
+        <p><strong>CRUD</strong> stands for <strong>Create, Read, Update, Delete</strong>. These are the four basic operations of persistent storage. Let's look at how to perform each one using Java 17.</p>
+
+        <p><em>Assumption: We have a MySQL database named <code>academy_db</code> and a table named <code>courses</code> with columns: <code>id (int)</code>, <code>course_name (varchar)</code>, and <code>duration (int)</code>.</em></p>
+
+        <h3>Modern Java 17 Best Practice: Try-With-Resources</h3>
+        <p>Before looking at the code, note that we are using a <code>try-with-resources</code> block (the parentheses after the `try` keyword). This automatically closes the <code>Connection</code> and <code>PreparedStatement</code> when the block finishes, preventing memory leaks. You do not need a <code>finally</code> block to close them manually!</p>
+
+        <h3>A. Create (INSERT Operation)</h3>
+        <p>We use <code>executeUpdate()</code> for any SQL statement that modifies the database (INSERT, UPDATE, DELETE). It returns an integer representing the number of rows affected.</p>
+
+<pre>
+<span class="keyword">import</span> java.sql.Connection;
+<span class="keyword">import</span> java.sql.DriverManager;
+<span class="keyword">import</span> java.sql.PreparedStatement;
+<span class="keyword">import</span> java.sql.SQLException;
+
+<span class="keyword">public class</span> <span class="type">CreateCourse</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">String</span> url = <span class="string">"jdbc:mysql://localhost:3306/academy_db"</span>;
+        <span class="type">String</span> user = <span class="string">"root"</span>;
+        <span class="type">String</span> password = <span class="string">"admin123"</span>;
+
+        <span class="comment">// The ? are placeholders for parameters (prevents SQL Injection)</span>
+        <span class="type">String</span> sql = <span class="string">"INSERT INTO courses (course_name, duration) VALUES (?, ?)"</span>;
+
+        <span class="comment">// try-with-resources automatically closes the connection</span>
+        <span class="keyword">try</span> (<span class="type">Connection</span> conn = <span class="type">DriverManager</span>.<span class="method">getConnection</span>(url, user, password);
+             <span class="type">PreparedStatement</span> pstmt = conn.<span class="method">prepareStatement</span>(sql)) {
+
+            <span class="comment">// Bind values to the ? placeholders (Index starts at 1, not 0!)</span>
+            pstmt.<span class="method">setString</span>(<span class="string">1</span>, <span class="string">"Java SE 17 Bootcamp"</span>);
+            pstmt.<span class="method">setInt</span>(<span class="string">2</span>, <span class="string">40</span>);
+
+            <span class="comment">// Execute the update</span>
+            <span class="keyword">int</span> rowsAffected = pstmt.<span class="method">executeUpdate</span>();
+            <span class="type">System</span>.out.<span class="method">println</span>(rowsAffected + <span class="string">" row(s) inserted successfully!"</span>);
+
+        } <span class="keyword">catch</span> (<span class="type">SQLException</span> e) {
+            e.<span class="method">printStackTrace</span>();
+        }
+    }
+}
+</pre>
+
+        <h3>B. Read (SELECT Operation)</h3>
+        <p>To read data, we use <code>executeQuery()</code>, which returns a <code>ResultSet</code>. You must iterate through the <code>ResultSet</code> using the <code>next()</code> method.</p>
+
+<pre>
+<span class="keyword">import</span> java.sql.Connection;
+<span class="keyword">import</span> java.sql.DriverManager;
+<span class="keyword">import</span> java.sql.PreparedStatement;
+<span class="keyword">import</span> java.sql.ResultSet;
+<span class="keyword">import</span> java.sql.SQLException;
+
+<span class="keyword">public class</span> <span class="type">ReadCourses</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">String</span> url = <span class="string">"jdbc:mysql://localhost:3306/academy_db"</span>;
+        <span class="type">String</span> user = <span class="string">"root"</span>; <span class="type">String</span> password = <span class="string">"admin123"</span>;
+
+        <span class="type">String</span> sql = <span class="string">"SELECT id, course_name, duration FROM courses"</span>;
+
+        <span class="keyword">try</span> (<span class="type">Connection</span> conn = <span class="type">DriverManager</span>.<span class="method">getConnection</span>(url, user, password);
+             <span class="type">PreparedStatement</span> pstmt = conn.<span class="method">prepareStatement</span>(sql);
+             <span class="type">ResultSet</span> rs = pstmt.<span class="method">executeQuery</span>()) {
+
+            <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"--- Course List ---"</span>);
+            
+            <span class="comment">// rs.next() moves the cursor to the next row. Returns false if no more rows.</span>
+            <span class="keyword">while</span> (rs.<span class="method">next</span>()) {
+                <span class="comment">// Extract data by column name (or index)</span>
+                <span class="keyword">int</span> id = rs.<span class="method">getInt</span>(<span class="string">"id"</span>);
+                <span class="type">String</span> name = rs.<span class="method">getString</span>(<span class="string">"course_name"</span>);
+                <span class="keyword">int</span> duration = rs.<span class="method">getInt</span>(<span class="string">"duration"</span>);
+                
+                <span class="type">System</span>.out.<span class="method">printf</span>(<span class="string">"ID: %d | Course: %s | Hours: %d%n"</span>, id, name, duration);
+            }
+
+        } <span class="keyword">catch</span> (<span class="type">SQLException</span> e) {
+            e.<span class="method">printStackTrace</span>();
+        }
+    }
+}
+</pre>
+
+        <div class="exam-trap">
+            <strong>🔥 Exam Trap: ResultSet Cursor</strong><br>
+            When a <code>ResultSet</code> is first created, its cursor is positioned <em>before</em> the first row. If you try to call <code>rs.getString(1)</code> without calling <code>rs.next()</code> first, Java will throw a <code>SQLException: Before start of result set</code>.
+        </div>
+
+        <h3>C. Update Operation</h3>
+        <p>Updating is identical to inserting. We use <code>executeUpdate()</code> and bind parameters to our placeholders.</p>
+
+<pre>
+<span class="keyword">import</span> java.sql.Connection;
+<span class="keyword">import</span> java.sql.DriverManager;
+<span class="keyword">import</span> java.sql.PreparedStatement;
+<span class="keyword">import</span> java.sql.SQLException;
+
+<span class="keyword">public class</span> <span class="type">UpdateCourse</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">String</span> url = <span class="string">"jdbc:mysql://localhost:3306/academy_db"</span>;
+        <span class="type">String</span> user = <span class="string">"root"</span>; <span class="type">String</span> password = <span class="string">"admin123"</span>;
+
+        <span class="comment">// We want to update the duration of a specific course ID</span>
+        <span class="type">String</span> sql = <span class="string">"UPDATE courses SET duration = ? WHERE id = ?"</span>;
+
+        <span class="keyword">try</span> (<span class="type">Connection</span> conn = <span class="type">DriverManager</span>.<span class="method">getConnection</span>(url, user, password);
+             <span class="type">PreparedStatement</span> pstmt = conn.<span class="method">prepareStatement</span>(sql)) {
+
+            <span class="comment">// Set the new duration to 60 for course with ID 1</span>
+            pstmt.<span class="method">setInt</span>(<span class="string">1</span>, <span class="string">60</span>);
+            pstmt.<span class="method">setInt</span>(<span class="string">2</span>, <span class="string">1</span>);
+
+            <span class="keyword">int</span> rowsAffected = pstmt.<span class="method">executeUpdate</span>();
+            <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Update successful! Rows affected: "</span> + rowsAffected);
+
+        } <span class="keyword">catch</span> (<span class="type">SQLException</span> e) {
+            e.<span class="method">printStackTrace</span>();
+        }
+    }
+}
+</pre>
+
+        <h3>D. Delete Operation</h3>
+        <p>Finally, deleting records. Again, we utilize <code>executeUpdate()</code>.</p>
+
+<pre>
+<span class="keyword">import</span> java.sql.Connection;
+<span class="keyword">import</span> java.sql.DriverManager;
+<span class="keyword">import</span> java.sql.PreparedStatement;
+<span class="keyword">import</span> java.sql.SQLException;
+
+<span class="keyword">public class</span> <span class="type">DeleteCourse</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">String</span> url = <span class="string">"jdbc:mysql://localhost:3306/academy_db"</span>;
+        <span class="type">String</span> user = <span class="string">"root"</span>; <span class="type">String</span> password = <span class="string">"admin123"</span>;
+
+        <span class="type">String</span> sql = <span class="string">"DELETE FROM courses WHERE id = ?"</span>;
+
+        <span class="keyword">try</span> (<span class="type">Connection</span> conn = <span class="type">DriverManager</span>.<span class="method">getConnection</span>(url, user, password);
+             <span class="type">PreparedStatement</span> pstmt = conn.<span class="method">prepareStatement</span>(sql)) {
+
+            <span class="comment">// Delete the course with ID 2</span>
+            pstmt.<span class="method">setInt</span>(<span class="string">1</span>, <span class="string">2</span>);
+
+            <span class="keyword">int</span> rowsAffected = pstmt.<span class="method">executeUpdate</span>();
+            
+            <span class="keyword">if</span>(rowsAffected &gt; <span class="string">0</span>) {
+                <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Record deleted successfully!"</span>);
+            } <span class="keyword">else</span> {
+                <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"No record found with that ID."</span>);
+            }
+
+        } <span class="keyword">catch</span> (<span class="type">SQLException</span> e) {
+            e.<span class="method">printStackTrace</span>();
+        }
+    }
+}
+</pre>
+
+        <h2>🔥 JDBC Short Summary (Hinglish Cheat Sheet)</h2>
+        <p>A quick mental map for exams and interviews:</p>
+        <ul>
+            <li><strong>Step 1: Get Connection</strong> → <code>DriverManager.getConnection()</code> use karke DB ko phone lagao.</li>
+            <li><strong>Step 2: Create PreparedStatement</strong> → <code>conn.prepareStatement(sql)</code> se apni gaadi (vehicle) ready karo jisme query jayegi. Hamesha <code>?</code> placeholders use karo security ke liye.</li>
+            <li><strong>Step 3: Bind Parameters</strong> → <code>pstmt.setString(1, "value")</code> use karke <code>?</code> ki jagah actual data dalo. (Index 1 se start hota hai, 0 se nahi!).</li>
+            <li><strong>Step 4: Execute</strong> → 
+                <ul>
+                    <li>Agar <strong>SELECT</strong> query hai: <code>executeQuery()</code> chalao jo <code>ResultSet</code> wapas dega.</li>
+                    <li>Agar <strong>INSERT/UPDATE/DELETE</strong> hai: <code>executeUpdate()</code> chalao jo <code>int</code> (rows affected) wapas dega.</li>
+                </ul>
+            </li>
+            <li><strong>Step 5: Process ResultSet</strong> → SELECT ke result ko loop karne ke liye <code>while(rs.next())</code> use karo.</li>
+            <li><strong>Golden Rule:</strong> Hamesha <strong>try-with-resources</strong> block use karo taaki connection automatically close ho jaye.</li>
+        </ul>
+
+    </div>
+</body>
+</html>

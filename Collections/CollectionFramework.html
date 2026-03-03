@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java SE 17 (1Z0-829) - Collections Framework Tutorial</title>
+    <style>
+        :root {
+            --primary-color: #e76f00; /* Java Orange */
+            --text-color: #333;
+            --bg-color: #f9f9f9;
+            --code-bg: #282c34;
+            --code-text: #abb2bf;
+            --border-color: #ddd;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #fff;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+        }
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            background-color: #1a1a1a;
+            color: white;
+            border-bottom: 5px solid var(--primary-color);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.5em;
+        }
+        .instructor-bio {
+            background-color: #fff3e6;
+            border-left: 5px solid var(--primary-color);
+            padding: 15px;
+            margin: 20px 0;
+            font-style: italic;
+        }
+        h2 {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 5px;
+            margin-top: 40px;
+        }
+        h3 {
+            color: #444;
+            margin-top: 30px;
+        }
+        p, li {
+            font-size: 1.1em;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f2f2f2;
+            color: #333;
+        }
+        .exam-trap {
+            background-color: #ffeaea;
+            border: 1px solid #ffcaca;
+            border-left: 5px solid #ff4d4d;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .exam-trap strong {
+            color: #cc0000;
+        }
+        pre {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 20px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.05em;
+        }
+        code {
+            font-family: 'Courier New', Courier, monospace;
+        }
+        .keyword { color: #c678dd; }
+        .type { color: #e5c07b; }
+        .string { color: #98c379; }
+        .comment { color: #5c6370; font-style: italic; }
+        .method { color: #61afef; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Learn Java Collections By Mohsin Ahmad</h1>
+        <p>A Comprehensive Guide for the 1Z0-829 Java SE 17 Developer Exam</p>
+    </header>
+
+    <div class="container">
+        
+        <div class="instructor-bio">
+            <strong>About the Curriculum:</strong> Designed by a mentor with over 10 years of experience in enterprise software development and corporate training. This guide bridges core Java 17 concepts with practical patterns used across modern architectures, drawing from extensive expertise in Full Stack Development, Java, the MERN Stack, Python, Data Science, Power BI, and Generative AI.
+        </div>
+
+        <h2>1. The Core Interfaces</h2>
+        <p>The foundation of the Collections Framework is built on interfaces that define the behavior of different collection types. Note that <code>Map</code> is part of the framework but does not inherit from the <code>Collection</code> interface.</p>
+        
+        
+
+        <ul>
+            <li><strong>Collection&lt;E&gt;:</strong> The root interface. Defines basic operations like <code>add()</code>, <code>remove()</code>, and <code>size()</code>.</li>
+            <li><strong>List&lt;E&gt;:</strong> An ordered sequence. Maintains the exact order of insertion and allows duplicates.</li>
+            <li><strong>Set&lt;E&gt;:</strong> The rule of uniqueness. Strictly forbids duplicate elements.</li>
+            <li><strong>Queue&lt;E&gt;:</strong> Designed for holding elements prior to processing (FIFO - First In, First Out).</li>
+            <li><strong>Deque&lt;E&gt;:</strong> A double-ended queue. Allows operations at both ends (can act as a Stack or Queue).</li>
+            <li><strong>Map&lt;K, V&gt;:</strong> Stores data in Key-Value pairs. Keys must be unique.</li>
+        </ul>
+
+        <h2>2. Lists and the Factory Methods Trap</h2>
+        <p>Lists are your go-to when you need positional access via an index. The 1Z0-829 exam heavily exploits the nuances of how lists are created, specifically regarding mutability and null handling.</p>
+
+        
+
+        <table>
+            <tr>
+                <th>Creation Method</th>
+                <th>Adding/Removing Elements</th>
+                <th>Modifying Elements (set)</th>
+                <th>Allows null values?</th>
+            </tr>
+            <tr>
+                <td><code>new ArrayList&lt;&gt;()</code></td>
+                <td>Yes</td>
+                <td>Yes</td>
+                <td>Yes</td>
+            </tr>
+            <tr>
+                <td><code>Arrays.asList(...)</code></td>
+                <td>No (Throws Exception)</td>
+                <td>Yes</td>
+                <td>Yes</td>
+            </tr>
+            <tr>
+                <td><code>List.of(...)</code></td>
+                <td>No</td>
+                <td>No (Throws Exception)</td>
+                <td>No (Throws NPE)</td>
+            </tr>
+        </table>
+
+        <div class="exam-trap">
+            <strong>🔥 Exam Trap: The remove() Overload Confusion</strong><br>
+            Because lists are indexed, <code>List</code> has two remove methods: <code>remove(int index)</code> and <code>remove(Object o)</code>. If you have <code>List&lt;Integer&gt; list = new ArrayList&lt;&gt;(List.of(10, 20));</code>, calling <code>list.remove(1)</code> removes the element at index 1 (which is 20). Calling <code>list.remove(Integer.valueOf(10))</code> removes the object 10.
+        </div>
+
+        <h3>Practical Implementation: ArrayList and Custom Objects</h3>
+        <p>Below is a standard implementation showing how to encapsulate data in an object and manage it within an <code>ArrayList</code>, demonstrating polymorphism via the <code>toString()</code> method.</p>
+
+<pre>
+<span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.List;
+
+<span class="keyword">class</span> <span class="type">ItemType</span> {
+    <span class="keyword">private</span> <span class="type">String</span> name;
+    <span class="keyword">private</span> <span class="keyword">double</span> deposit;
+    <span class="keyword">private</span> <span class="keyword">double</span> costPerDay;
+
+    <span class="keyword">public</span> <span class="method">ItemType</span>(<span class="type">String</span> name, <span class="keyword">double</span> deposit, <span class="keyword">double</span> costPerDay) {
+        <span class="keyword">this</span>.name = name;
+        <span class="keyword">this</span>.deposit = deposit;
+        <span class="keyword">this</span>.costPerDay = costPerDay;
+    }
+
+    <span class="comment">// Overriding toString to match tabular format requirements</span>
+    <span class="keyword">@Override</span>
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">toString</span>() {
+        <span class="type">String</span> formattedDeposit = <span class="type">String</span>.<span class="method">format</span>(<span class="string">"%.1f"</span>, deposit);
+        <span class="type">String</span> formattedCost = <span class="type">String</span>.<span class="method">format</span>(<span class="string">"%.1f"</span>, costPerDay);
+        <span class="keyword">return</span> <span class="type">String</span>.<span class="method">format</span>(<span class="string">"%-20s%-20s%-20s"</span>, name, formattedDeposit, formattedCost);
+    }
+}
+
+<span class="keyword">public class</span> <span class="type">ArrayListObjectMain</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">ItemType</span>&gt; itemList = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        
+        <span class="comment">// Adding mock data directly for demonstration</span>
+        itemList.<span class="method">add</span>(<span class="keyword">new</span> <span class="type">ItemType</span>(<span class="string">"Projector"</span>, <span class="string">1000.0</span>, <span class="string">500.0</span>));
+        itemList.<span class="method">add</span>(<span class="keyword">new</span> <span class="type">ItemType</span>(<span class="string">"Whiteboard"</span>, <span class="string">200.0</span>, <span class="string">50.0</span>));
+
+        <span class="type">System</span>.out.<span class="method">println</span>(<span class="type">String</span>.<span class="method">format</span>(<span class="string">"%-20s%-20s%-20s"</span>, <span class="string">"Name"</span>, <span class="string">"Deposit"</span>, <span class="string">"CostPerDay"</span>));
+        
+        <span class="keyword">for</span> (<span class="type">ItemType</span> item : itemList) {
+            <span class="type">System</span>.out.<span class="method">println</span>(item); <span class="comment">// Implicitly calls overridden toString()</span>
+        }
+    }
+}
+</pre>
+
+        <h3>List Example: LinkedList as a Stack</h3>
+<pre>
+<span class="keyword">import</span> java.util.LinkedList;
+<span class="keyword">import</span> java.util.List;
+
+<span class="keyword">public class</span> <span class="type">ListDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// LinkedList is great when you need frequent insertions/deletions at the ends</span>
+        <span class="type">LinkedList</span>&lt;<span class="type">String</span>&gt; browsingHistory = <span class="keyword">new</span> <span class="type">LinkedList</span>&lt;&gt;();
+        
+        browsingHistory.<span class="method">push</span>(<span class="string">"Learn React.js"</span>);
+        browsingHistory.<span class="method">push</span>(<span class="string">"Learn Node.js"</span>);
+        browsingHistory.<span class="method">push</span>(<span class="string">"Learn MongoDB"</span>);
+        
+        <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Current Page: "</span> + browsingHistory.<span class="method">peek</span>()); <span class="comment">// MongoDB</span>
+        <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Going back to: "</span> + browsingHistory.<span class="method">pop</span>());  <span class="comment">// Removes MongoDB</span>
+    }
+}
+</pre>
+        
+        <h2>3. Set Implementations</h2>
+        <p>Sets represent collections of unique elements, strictly disallowing duplicates. They rely heavily on the <code>equals()</code> and <code>hashCode()</code> methods.</p>
+        <ul>
+            <li><strong>HashSet:</strong> Backed by a hash table. The fastest set for general use (O(1) operations). Makes no guarantees about iteration order and allows exactly one <code>null</code> element.</li>
+            <li><strong>LinkedHashSet:</strong> Maintains a doubly-linked list across elements. Slower than HashSet, but predictably iterates in the exact order you inserted the items.</li>
+            <li><strong>TreeSet:</strong> Backed by a Red-Black tree. Elements are automatically sorted (O(log n) operations).</li>
+            <li><strong>EnumSet:</strong> A highly specialized, ultra-fast Set specifically designed for Enum values, backed by a single bit-vector.</li>
+        </ul>
+        <div class="exam-trap">
+            <strong>🔥 Exam Trap: TreeSet and Nulls</strong><br>
+            While a <code>HashSet</code> allows a null value, attempting to add <code>null</code> to a <code>TreeSet</code> or <code>PriorityQueue</code> will instantly throw a <code>NullPointerException</code> because it cannot be compared for sorting.
+        </div>
+
+        <h3>Set Example: HashSet vs TreeSet</h3>
+<pre>
+<span class="keyword">import</span> java.util.HashSet;
+<span class="keyword">import</span> java.util.Set;
+<span class="keyword">import</span> java.util.TreeSet;
+
+<span class="keyword">public class</span> <span class="type">SetDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// HashSet: Unordered, incredibly fast</span>
+        <span class="type">Set</span>&lt;<span class="type">String</span>&gt; pythonLibraries = <span class="keyword">new</span> <span class="type">HashSet</span>&lt;&gt;();
+        pythonLibraries.<span class="method">add</span>(<span class="string">"Pandas"</span>);
+        pythonLibraries.<span class="method">add</span>(<span class="string">"NumPy"</span>);
+        pythonLibraries.<span class="method">add</span>(<span class="string">"Matplotlib"</span>);
+        pythonLibraries.<span class="method">add</span>(<span class="string">"Pandas"</span>); <span class="comment">// Ignored, duplicate</span>
+        <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"HashSet (Unordered): "</span> + pythonLibraries);
+
+        <span class="comment">// TreeSet: Automatically sorts data alphabetically</span>
+        <span class="type">Set</span>&lt;<span class="type">String</span>&gt; sortedLibraries = <span class="keyword">new</span> <span class="type">TreeSet</span>&lt;&gt;(pythonLibraries);
+        <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"TreeSet (Sorted): "</span> + sortedLibraries);
+    }
+}
+</pre>
+
+        <h2>4. Queue / Deque Implementations</h2>
+        <p>Queues store elements in a FIFO (First-In-First-Out) manner, while Deques allow operations at both ends.</p>
+        <ul>
+            <li><strong>PriorityQueue:</strong> Elements are ordered based on priority (natural ordering or Comparator), not insertion time. The "least" element is always at the head.</li>
+            <li><strong>ArrayDeque:</strong> Backed by a resizable array. This is the modern, highly recommended replacement for the legacy <code>Stack</code> class. Excellent for both LIFO and FIFO operations.</li>
+            <li><strong>BlockingQueue:</strong> Used in multi-threading. If the queue is full, threads wait to add; if empty, threads wait to remove.</li>
+        </ul>
+
+        <h3>Queue Example: PriorityQueue</h3>
+<pre>
+<span class="keyword">import</span> java.util.PriorityQueue;
+<span class="keyword">import</span> java.util.Queue;
+
+<span class="keyword">public class</span> <span class="type">QueueDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// PriorityQueue sorts items based on natural order (or a Comparator)</span>
+        <span class="comment">// Here, lower integer means higher priority (e.g., bug severity)</span>
+        <span class="type">Queue</span>&lt;<span class="type">Integer</span>&gt; ticketSeverity = <span class="keyword">new</span> <span class="type">PriorityQueue</span>&lt;&gt;();
+        
+        ticketSeverity.<span class="method">offer</span>(<span class="string">3</span>); <span class="comment">// Minor UI bug</span>
+        ticketSeverity.<span class="method">offer</span>(<span class="string">1</span>); <span class="comment">// Critical server crash</span>
+        ticketSeverity.<span class="method">offer</span>(<span class="string">2</span>); <span class="comment">// Feature request</span>
+
+        <span class="comment">// Will process severity 1 first, regardless of insertion order</span>
+        <span class="keyword">while</span> (!ticketSeverity.<span class="method">isEmpty</span>()) {
+            <span class="type">System</span>.out.<span class="method">println</span>(<span class="string">"Processing severity level: "</span> + ticketSeverity.<span class="method">poll</span>());
+        }
+    }
+}
+</pre>
+
+        <h2>5. Map Implementations</h2>
+        <p>Maps store data as Key-Value pairs. Keys must be unique, but values can be duplicated. They do not inherit from the Collection interface.</p>
+        
+        
+
+        <ul>
+            <li><strong>HashMap:</strong> Unordered key-value pairs. Extremely fast lookups (O(1)). Allows one null key.</li>
+            <li><strong>LinkedHashMap:</strong> Remembers the insertion order or the last accessed order of the keys.</li>
+            <li><strong>TreeMap:</strong> Sorts the keys automatically based on natural order or a Comparator.</li>
+            <li><strong>WeakHashMap:</strong> Keys are held with "weak references." If a key is no longer used elsewhere in the application, the Garbage Collector automatically deletes the entry.</li>
+            <li><strong>IdentityHashMap:</strong> Uses strict memory address equality (<code>==</code>) instead of <code>.equals()</code> to compare keys.</li>
+        </ul>
+
+        <h3>Map Example: HashMap</h3>
+<pre>
+<span class="keyword">import</span> java.util.HashMap;
+<span class="keyword">import</span> java.util.Map;
+
+<span class="keyword">public class</span> <span class="type">MapDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Maps store Key-Value pairs</span>
+        <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">String</span>&gt; techStack = <span class="keyword">new</span> <span class="type">HashMap</span>&lt;&gt;();
+        
+        techStack.<span class="method">put</span>(<span class="string">"Frontend"</span>, <span class="string">"React.js"</span>);
+        techStack.<span class="method">put</span>(<span class="string">"Backend"</span>, <span class="string">"Node.js"</span>);
+        techStack.<span class="method">put</span>(<span class="string">"Analytics"</span>, <span class="string">"Power BI"</span>);
+        techStack.<span class="method">put</span>(<span class="string">"AI"</span>, <span class="string">"Generative AI Models"</span>);
+
+        <span class="comment">// Safe iteration over a Map in Java 8+</span>
+        techStack.<span class="method">forEach</span>((domain, tech) -&gt; {
+            <span class="type">System</span>.out.<span class="method">println</span>(domain + <span class="string">" relies on "</span> + tech);
+        });
+    }
+}
+</pre>
+
+        <h2>6. Utility and Supporting Classes</h2>
+        <p>Java provides helper classes and interfaces to enhance collection manipulation and iteration.</p>
+        <ul>
+            <li><strong>Collections Class:</strong> A utility class full of static methods like <code>Collections.sort()</code>, <code>Collections.reverse()</code>, and <code>Collections.unmodifiableList()</code>.</li>
+            <li><strong>Iterable & Iterator:</strong> The underlying mechanism that allows you to safely loop through a collection using a <code>for-each</code> loop. <code>ListIterator</code> adds bidirectional traversal for Lists.</li>
+        </ul>
+
+        <h3>Utility Example: The Collections Class</h3>
+<pre>
+<span class="keyword">import</span> java.util.ArrayList;
+<span class="keyword">import</span> java.util.Collections;
+<span class="keyword">import</span> java.util.List;
+
+<span class="keyword">public class</span> <span class="type">UtilityDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; dsaTopics = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;();
+        dsaTopics.<span class="method">add</span>(<span class="string">"Graphs"</span>);
+        dsaTopics.<span class="method">add</span>(<span class="string">"Arrays"</span>);
+        dsaTopics.<span class="method">add</span>(<span class="string">"Trees"</span>);
+
+        <span class="comment">// Utility methods to manipulate the collection</span>
+        <span class="type">Collections</span>.<span class="method">sort</span>(dsaTopics);    <span class="comment">// Sorts alphabetically</span>
+        <span class="type">Collections</span>.<span class="method">reverse</span>(dsaTopics); <span class="comment">// Reverses the sorted order</span>
+        
+        <span class="comment">// Exam Trap: Creating a read-only view</span>
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; readOnlyList = <span class="type">Collections</span>.<span class="method">unmodifiableList</span>(dsaTopics);
+        <span class="comment">// readOnlyList.add("Stacks"); // Throws UnsupportedOperationException</span>
+    }
+}
+</pre>
+
+        <h2>7. Concurrency Collections</h2>
+        <p>Standard collections will throw a <code>ConcurrentModificationException</code> if multiple threads read and write simultaneously. Concurrent collections prevent this safely.</p>
+        <ul>
+            <li><strong>ConcurrentHashMap:</strong> Uses bucket-level locking. Hundreds of threads can read and write simultaneously without locking the entire map.</li>
+            <li><strong>CopyOnWriteArrayList:</strong> Every time you add or remove an item, it clones the entire array in the background. Read operations require no locks, making it perfect for heavily read, rarely updated lists.</li>
+        </ul>
+        
+        <h3>Concurrency Example: ConcurrentHashMap</h3>
+<pre>
+<span class="keyword">import</span> java.util.concurrent.ConcurrentHashMap;
+<span class="keyword">import</span> java.util.concurrent.CopyOnWriteArrayList;
+<span class="keyword">import</span> java.util.Map;
+<span class="keyword">import</span> java.util.List;
+
+<span class="keyword">public class</span> <span class="type">ConcurrencyDemo</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="comment">// Thread-safe Map: Locks only the specific bucket being updated</span>
+        <span class="type">Map</span>&lt;<span class="type">String</span>, <span class="type">Integer</span>&gt; activeUsers = <span class="keyword">new</span> <span class="type">ConcurrentHashMap</span>&lt;&gt;();
+        activeUsers.<span class="method">put</span>(<span class="string">"Session_A12"</span>, <span class="string">1</span>);
+        
+        <span class="comment">// Thread-safe List: Clones the underlying array on every modification</span>
+        <span class="comment">// Perfect for situations with many readers but very few writers</span>
+        <span class="type">List</span>&lt;<span class="type">String</span>&gt; serverLogs = <span class="keyword">new</span> <span class="type">CopyOnWriteArrayList</span>&lt;&gt;();
+        serverLogs.<span class="method">add</span>(<span class="string">"Server started successfully."</span>);
+    }
+}
+</pre>
+
+        <h2>8. Sorting: Comparable vs. Comparator</h2>
+        <p>This is one of the most heavily tested areas on the exam. You must know the difference between natural sorting built into a class, and custom sorting logic applied externally.</p>
+
+        
+
+        <ul>
+            <li><strong>Comparable&lt;T&gt;:</strong> "Natural Order." Requires overriding <code>compareTo(T o)</code> inside the class.</li>
+            <li><strong>Comparator&lt;T&gt;:</strong> "Custom Order." External logic using <code>compare(T o1, T o2)</code>. Highly utilizing Java 8+ lambdas.</li>
+        </ul>
+
+<pre>
+<span class="keyword">import</span> java.util.*;
+
+<span class="comment">// Implementing Comparable for Natural Sorting</span>
+<span class="keyword">class</span> <span class="type">TechModule</span> <span class="keyword">implements</span> <span class="type">Comparable</span>&lt;<span class="type">TechModule</span>&gt; {
+    <span class="keyword">private</span> <span class="type">String</span> name;
+    <span class="keyword">private</span> <span class="keyword">int</span> durationHours;
+
+    <span class="keyword">public</span> <span class="method">TechModule</span>(<span class="type">String</span> name, <span class="keyword">int</span> durationHours) {
+        <span class="keyword">this</span>.name = name;
+        <span class="keyword">this</span>.durationHours = durationHours;
+    }
+
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">getName</span>() { <span class="keyword">return</span> name; }
+    <span class="keyword">public int</span> <span class="method">getDurationHours</span>() { <span class="keyword">return</span> durationHours; }
+
+    <span class="keyword">@Override</span>
+    <span class="keyword">public</span> <span class="type">String</span> <span class="method">toString</span>() {
+        <span class="keyword">return</span> name + <span class="string">" ("</span> + durationHours + <span class="string">"h)"</span>;
+    }
+
+    <span class="comment">// Sorts naturally by duration</span>
+    <span class="keyword">@Override</span>
+    <span class="keyword">public int</span> <span class="method">compareTo</span>(<span class="type">TechModule</span> other) {
+        <span class="keyword">return</span> <span class="type">Integer</span>.<span class="method">compare</span>(<span class="keyword">this</span>.durationHours, other.durationHours);
+    }
+}
+
+<span class="keyword">public class</span> <span class="type">SortingMain</span> {
+    <span class="keyword">public static void</span> <span class="method">main</span>(<span class="type">String</span>[] args) {
+        <span class="type">List</span>&lt;<span class="type">TechModule</span>&gt; modules = <span class="keyword">new</span> <span class="type">ArrayList</span>&lt;&gt;(<span class="type">List</span>.<span class="method">of</span>(
+            <span class="keyword">new</span> <span class="type">TechModule</span>(<span class="string">"Generative AI"</span>, <span class="string">15</span>),
+            <span class="keyword">new</span> <span class="type">TechModule</span>(<span class="string">"Java SE 17"</span>, <span class="string">40</span>),
+            <span class="keyword">new</span> <span class="type">TechModule</span>(<span class="string">"Python Basics"</span>, <span class="string">20</span>)
+        ));
+
+        <span class="comment">// 1. Natural Order (Uses compareTo)</span>
+        <span class="type">Collections</span>.<span class="method">sort</span>(modules);
+        
+        <span class="comment">// 2. Custom Order (Uses Comparator via lambda)</span>
+        <span class="type">Comparator</span>&lt;<span class="type">TechModule</span>&gt; byName = <span class="type">Comparator</span>.<span class="method">comparing</span>(<span class="type">TechModule</span>::getName);
+        modules.<span class="method">sort</span>(byName);
+
+        <span class="comment">// 3. Chained Custom Sorting (Exam Favorite)</span>
+        <span class="type">Comparator</span>&lt;<span class="type">TechModule</span>&gt; complexSort = <span class="type">Comparator</span>
+                .<span class="method">comparing</span>(<span class="type">TechModule</span>::getDurationHours)
+                .<span class="method">reversed</span>()
+                .<span class="method">thenComparing</span>(<span class="type">TechModule</span>::getName);
+        
+        modules.<span class="method">sort</span>(complexSort);
+    }
+}
+</pre>
+
+    </div>
+</body>
+</html>
